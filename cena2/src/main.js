@@ -29,9 +29,8 @@ const level = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 300, 8).rota
 hover.add(level);
 
 // eixos de rotacao: uma linha que atravessa o drone; a parte escondida pela placa aparece bem fraca
-function axisLine(dir) {
-  // pontas com fade (alpha por vertice), para a linha nao terminar seca nem passar por cima do rotulo
-  const LEN = 250;
+function axisLine(dir, LEN = 250) {
+  // pontas com fade (alpha por vertice), para a linha nao terminar seca
   const g = new THREE.CylinderGeometry(0.32, 0.32, LEN, 8, 40);
   const pos = g.attributes.position, col = new Float32Array(pos.count * 4);
   for (let i = 0; i < pos.count; i++) {
@@ -39,17 +38,16 @@ function axisLine(dir) {
     col.set([1, 1, 1, 1 - smooth((u - 0.62) / 0.38)], i * 4);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 4));
-  if (dir === 'z') g.rotateX(Math.PI / 2); else g.rotateZ(Math.PI / 2);
-  const front = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: NEUTRAL, vertexColors: true, transparent: true, opacity: 0.85 }));
-  const xray = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: NEUTRAL, vertexColors: true, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false }));
-  xray.renderOrder = 5;
-  const grp = new THREE.Group(); grp.add(front, xray);
-  grp.userData.mats = [[front.material, 0.85], [xray.material, 0.22]];
+  if (dir === 'z') g.rotateX(Math.PI / 2); else if (dir === 'x') g.rotateZ(Math.PI / 2);
+  const line = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: NEUTRAL, vertexColors: true, transparent: true, opacity: 0.85 }));
+  const grp = new THREE.Group(); grp.add(line);
+  grp.userData.mats = [[line.material, 0.85]];
   hover.add(grp);
   return grp;
 }
 const axisRoll = axisLine('z');
 const axisPitch = axisLine('x');
+const axisYaw = axisLine('y', 150);
 
 // seta curva em volta do eixo (anti-horaria vista da ponta do eixo = giro positivo); a outra e espelhada
 function curvedArrow() {
@@ -66,16 +64,17 @@ function curvedArrow() {
   g.userData.mat = mat;
   return g;
 }
-function arrowPair(pos, rotY) {
+function arrowPair(pos, rot) {
   const pair = new THREE.Group();
   const pos_ = curvedArrow(), neg = curvedArrow(); neg.scale.x = -1;
   pair.add(pos_, neg);
-  pair.position.set(...pos); pair.rotation.y = rotY;
+  pair.position.set(...pos); pair.rotation.set(...rot);
   hover.add(pair);
   return { pos: pos_.userData.mat, neg: neg.userData.mat };
 }
-const rollArrows = arrowPair([0, 0, -100], 0);             // na ponta de tras do eixo de roll (longe do rotulo)
-const pitchArrows = arrowPair([-100, 0, 0], Math.PI / 2);  // na ponta direita do eixo de pitch (longe do rotulo)
+const rollArrows = arrowPair([0, 0, -100], [0, 0, 0]);          // na ponta de tras do eixo de roll (longe do rotulo)
+const pitchArrows = arrowPair([-100, 0, 0], [0, Math.PI / 2, 0]);  // na ponta direita do eixo de pitch (longe do rotulo)
+const yawArrows = arrowPair([0, 52, 0], [-Math.PI / 2, 0, 0]);   // em cima do eixo vertical, acima das helices
 
 // arco do angulo + linha do corpo do drone (o quanto saiu do nivel)
 const arcMat = new THREE.MeshBasicMaterial({ color: NEUTRAL, transparent: true, opacity: 0 });
@@ -83,7 +82,8 @@ const arcMesh = new THREE.Mesh(new THREE.BufferGeometry(), arcMat);
 const bodyLine = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 8).translate(0, 0.5, 0), arcMat);
 const refLine = new THREE.Mesh(bodyLine.geometry, arcMat);
 hover.add(arcMesh, bodyLine, refLine);
-const ARC_R = 106, BODY_R0 = 88, BODY_R1 = 128;
+// raio do arco e trecho das linhas de referencia: roll/pitch por fora das helices; yaw saindo do nariz
+const ARC = { roll: [106, 88, 128], pitch: [106, 88, 128], yaw: [84, 34, 112] };
 let arcKey = '';
 
 // setas de empuxo: saem do topo de cada helice, para cima no referencial do drone
@@ -142,6 +142,7 @@ function blurDisc(dir) {
 const overlay = new THREE.Scene();
 const ortho = new THREE.OrthographicCamera(0, W, H, 0, -10, 10);
 function textMesh(text, px, color = '#ecebf2') {
+  px *= H / 1080; // tamanho pensado para 1080p
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
   const font = `500 ${px * SS}px Inter, "Segoe UI", sans-serif`;
@@ -198,9 +199,9 @@ function apply(t) {
   const cam = cameraAt(t);
   applyCamera(cam);
   // linha de nivel: horizontal e sempre de frente para a camera (atravessa a tela de lado a lado)
-  level.rotation.y = cam.yawDeg * Math.PI / 180;
+  level.rotation.y = (st.levelPlaneW * st.levelPlaneYaw + (1 - st.levelPlaneW) * cam.yawDeg) * Math.PI / 180;
   hover.position.y = st.bob;
-  att.quaternion.setFromEuler(new THREE.Euler(st.pitch, 0, st.roll, 'ZXY'));
+  att.quaternion.setFromEuler(new THREE.Euler(st.pitch, st.yaw, st.roll, 'YXZ'));
 
   // helices: sempre girando, cada uma no seu sentido (vizinhas opostas), mais rapido quem acelera
   MOTORS.forEach((mo, i) => {
@@ -214,7 +215,7 @@ function apply(t) {
   level.visible = st.level > 0.002;
 
   // eixos e setas curvas
-  for (const [grp, a] of [[axisRoll, st.axisRoll], [axisPitch, st.axisPitch]]) {
+  for (const [grp, a] of [[axisRoll, st.axisRoll], [axisPitch, st.axisPitch], [axisYaw, st.axisYaw]]) {
     grp.visible = a > 0.002;
     for (const [m, o] of grp.userData.mats) m.opacity = o * a;
   }
@@ -223,13 +224,17 @@ function apply(t) {
   rollArrows.neg.opacity = st.axisRoll * (st.rollRate < 0 ? rateA(st.rollRate) : 0) * 0.9;
   pitchArrows.pos.opacity = st.axisPitch * (st.pitchRate > 0 ? rateA(st.pitchRate) : 0) * 0.9;
   pitchArrows.neg.opacity = st.axisPitch * (st.pitchRate < 0 ? rateA(st.pitchRate) : 0) * 0.9;
+  yawArrows.pos.opacity = st.axisYaw * (st.yawRate > 0 ? rateA(st.yawRate) : 0) * 0.9;
+  yawArrows.neg.opacity = st.axisYaw * (st.yawRate < 0 ? rateA(st.yawRate) : 0) * 0.9;
 
-  for (const m of [rollArrows.pos, rollArrows.neg, pitchArrows.pos, pitchArrows.neg]) m.visible = m.opacity > 0.002;
+  for (const m of [rollArrows.pos, rollArrows.neg, pitchArrows.pos, pitchArrows.neg, yawArrows.pos, yawArrows.neg]) m.visible = m.opacity > 0.002;
 
   // arco do angulo
-  const A = st.arc.kind === 'roll' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
-  const D = st.arc.kind === 'roll' ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, -1);
+  // A = eixo do giro; D = direcao de referencia (nivel no roll/pitch, nariz no yaw), no lado que a camera ve
+  const A = { roll: new THREE.Vector3(0, 0, 1), pitch: new THREE.Vector3(1, 0, 0), yaw: new THREE.Vector3(0, 1, 0) }[st.arc.kind];
+  const D = { roll: new THREE.Vector3(1, 0, 0), pitch: new THREE.Vector3(0, 0, -1), yaw: new THREE.Vector3(0, 0, 1) }[st.arc.kind];
   const AxD = new THREE.Vector3().crossVectors(A, D);
+  const [ARC_R, BODY_R0, BODY_R1] = ARC[st.arc.kind];
   const ang = st.arc.ang, sgn = ang >= 0 ? 1 : -1;
   const deg = Math.abs(ang) * 180 / Math.PI;
   const arcA = st.arc.a * smooth((deg - 0.15) / 0.8);
@@ -250,7 +255,8 @@ function apply(t) {
   refLine.position.copy(D).multiplyScalar(BODY_R0);
   refLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D);
   refLine.scale.copy(bodyLine.scale);
-  refLine.visible = bodyLine.visible;
+  // no roll/pitch a propria linha de nivel e a referencia; no yaw, um traco na direcao inicial do nariz
+  refLine.visible = bodyLine.visible && st.arc.kind === 'yaw';
 
   // empuxo e destaque dos motores
   thrustMat.opacity = 0.92 * st.thrustVis;
