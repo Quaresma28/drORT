@@ -1,0 +1,27 @@
+TORRE + PE DO MOTOR 8520 (helice de 74 mm, ESP a 13 mm da placa)
+
+PECAS (imprimir 4 de cada, ja estao na posicao certa, sem suporte)
+  torre.stl  - fica EM CIMA da PCB (base na mesa)
+  pe.stl     - fica EMBAIXO da PCB (impresso de cabeca para baixo: a face da PCB fica na mesa)
+  Impressao: 2 paredes, 10 a 15% de preenchimento. Peso estimado: ~0,4 g a torre + ~1,0 g o pe.
+
+PARAFUSOS (por motor)
+  2x M2x8  - nos 2 furos perto do motor: atravessam a base da torre + PCB e entram no insert do pe
+  1x M2x5 ou M2x6 - no furo do meio (entre M+ e M-): atravessa so a PCB e entra no insert do pe
+  Inserts: os mesmos de hoje, nos 3 furos de 3,3 mm do pe (ate 4 mm de comprimento).
+
+ORDEM DE MONTAGEM
+  1. Coloque os 3 inserts no pe (com o ferro de solda, pela face que encosta na PCB).
+  2. Encaixe o motor no pe ate ele apoiar no cone do fundo.
+  3. Passe os 2 fios do motor: eles descem pelo fundo do motor, entram no bolso
+     (pela fenda de baixo, com uma pinca) e sobem pelos 2 rasgos pequenos.
+  4. Desca a PCB por cima do motor: o motor atravessa o furo do braco e os fios entram nos furos M+ e M-.
+  5. Desca a torre por cima do motor e parafuse (2x M2x8). Parafuse o furo do meio (M2x5/6).
+  6. Solde os fios em M+ e M- e corte a sobra.
+
+SUPOSICOES (mude no torre_e_pe.scad se a medida real for outra)
+  esp_topo = 13        topo do ESP acima da PCB
+  folga_pa = 3         folga entre a pa e o ESP
+  pa_acima_motor = 0.5 quanto a pa mais baixa fica acima do topo do motor
+  pe_abaixo = 15       quanto o pe desce abaixo da PCB (bateria de 2000 mAh + velcro + folga)
+  insert_comp = 4      comprimento do insert (o bolso dos fios passa abaixo dele)
