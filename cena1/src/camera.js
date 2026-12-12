@@ -23,6 +23,8 @@ const K = [
   { t: 35.0, pos: [112, 74, 178], tgt: [0, 5, 0], fov: 30, range: 200, hold: true },   // plano aberto final
 ];
 
+// caminho de camera a partir de quadros-chave (reaproveitado pelas outras cenas)
+export function makeCameraPath(K) {
 const vec = k => [...k.pos, ...k.tgt, k.fov, k.range];
 const V = K.map(vec);
 const N = V[0].length;
@@ -32,7 +34,7 @@ const TAN = K.map((k, i) => {
   return a.map((_, j) => (b[j] - a[j]) / dt);
 });
 
-export function cameraAt(t) {
+return function cameraAt(t) {
   t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
   let i = 0;
   while (i < K.length - 2 && t > K[i + 1].t) i++;
@@ -48,4 +50,7 @@ export function cameraAt(t) {
     fov: out[6],
     range: out[7],
   };
+};
 }
+
+export const cameraAt = makeCameraPath(K);

@@ -61,8 +61,10 @@ Para refazer a exportação do KiCad, rode `tools/export_kicad.sh`. O script usa
 
 ## Arquivos
 
-- `src/main.js`: renderizador, materiais, luzes, HDRI e pós-processamento (AO, profundidade de campo, bloom, ACES, vinheta, SMAA).
+- `src/main.js`: junta tudo e aplica a linha do tempo da cena 1.
+- `src/stage.js`: renderizador, fundo, luzes, HDRI, pós-processamento (AO, profundidade de campo, bloom, ACES, vinheta, SMAA) e a UI do preview. Também é usado pela cena 2.
+- `src/drone.js`: monta o drone (placa e componentes do KiCad, suportes STL, peças feitas à mão) na posição final. Também é usado pela cena 2.
 - `src/timeline.js`: ordem e tempo de entrada de cada peça, descida com desaceleração, quique no encaixe e vibração da placa.
-- `src/camera.js`: quadros-chave da câmera, interpolados por spline.
+- `src/camera.js`: quadros-chave da câmera, interpolados por spline (`makeCameraPath` é reaproveitado pela cena 2).
 - `src/models.js` e `src/textures.js`: modelos e texturas feitos à mão.
 - `public/hdri/studio.exr`: HDRI de estúdio do Poly Haven, licença CC0, via `@pmndrs/assets`.
