@@ -21,7 +21,7 @@ export function buildTimeline(parts, nMotors) {
   ['Q1', 'Q2', 'Q3', 'Q4'].forEach((n, i) => add(n, 3.0 + i * 0.22, 1.15, { h: 75, rot: [0.08, 0.5, 0.06], impact: 0.03 }));
   ['R1', 'R2', 'R3', 'R4'].forEach((n, i) => add(n, 4.5 + i * 0.12, 0.95, { h: 60, rot: [0, 0.6, 0], bounce: 0.15 }));
   ['C2', 'C3', 'C1', 'FB1'].forEach((n, i) => add(n, 5.55 + i * 0.13, 0.95, { h: 60, rot: [0, -0.6, 0], bounce: 0.15 }));
-  add('J5', 6.2, 1.0, { from: [0, -55, 0], impact: 0.02 });
+  add('J5', 6.2, 1.0, { h: 60, rot: [0, 0.5, 0], bounce: 0.15 });
   add('U3', 7.0, 1.25, { h: 70, rot: [0.05, 0.35, 0.04], impact: 0.05, bounce: 0.3 });
   add('U2', 9.0, 1.5, { h: 60, rot: [0.06, 0.28, 0.05], impact: 0.06, bounce: 0.3 });
   add('HDR_L', 11.0, 1.1, { h: 55, rot: [0, 0.15, 0.05], impact: 0.04, bounce: 0.25 });
@@ -43,7 +43,9 @@ export function buildTimeline(parts, nMotors) {
     add('PROP' + i, 23.0 + k * 0.22, 1.3, { h: 80, rot: [0, 1.8 * (i % 2 ? 1 : -1), 0], impact: 0.03, bounce: 0.35 });
   });
   add('BATTERY', 25.6, 2.2, { from: [0, -48, 22], fromZEarly: true, impact: 0.1, bounce: 0.15, bounceDir: -1 });
-  const LED_ON = 27.9;
+  add('PLUG', 27.2, 0.8, { from: [0, 4, 24], bounce: 0.05, impact: 0.01 });
+  for (let j = 0; j < 2; j++) add('BATWIRE' + j, 27.75 + j * 0.06, 0.75, { kind: 'wire' });
+  const LED_ON = 28.5;
 
   // cada peca recebe materiais proprios (para o fade-in nao afetar outras pecas)
   for (const it of items) {

@@ -225,6 +225,16 @@ async function buildParts() {
   // componentes com modelo da biblioteca KiCad
   const refs = ['Q1', 'Q2', 'Q3', 'Q4', 'R1', 'R2', 'R3', 'R4', 'C1', 'C2', 'C3', 'FB1', 'J5'];
   const comps = await Promise.all(refs.map(loadComponent));
+  // J5 vai na face de cima, deitado com a boca virada para a frente (+z), como no drone real
+  // (no arquivo esta em B.Cu, vertical): espelha para cima e deita 90 graus
+  const j5 = comps[refs.indexOf('J5')];
+  j5.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI));
+  j5.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+  j5.position.set(0, 0, 0); j5.updateMatrixWorld(true);
+  const j5box = new THREE.Box3().setFromObject(j5);
+  const J5_MOUTH_Z = 19.4; // boca do conector quase na borda da frente (borda em z = 19.76)
+  j5.position.set(0.174 - (j5box.min.x + j5box.max.x) / 2, TOP - j5box.min.y, J5_MOUTH_Z - j5box.max.z);
+  const J5_CY = TOP + (j5box.max.y - j5box.min.y) / 2; // altura do centro da boca
   comps.forEach((c, i) => place(c, refs[i]));
   // marcacao do MOSFET (topo do encapsulamento TO-252, 2.32 mm) e do resistor (0.45 mm)
   for (const q of ['Q1', 'Q2', 'Q3', 'Q4']) {
@@ -294,20 +304,19 @@ async function buildParts() {
     });
   });
 
-  // bateria + velcro + plugue JST + fios
-  const bat = M.batteryPack(); bat.position.set(0, BOT, -4.0); place(bat, 'BATTERY');
-  // plugue entra no J5 (lado de baixo). J5: pinos em x = 1.424 / -1.076, z = 15.525; boca do conector em y ~ -7.0
-  const plug = M.jstPlug(); plug.position.set(0.174, -7.0 + 3.6, 15.525); plug.rotation.y = Math.PI;
-  bat.add(plug); plug.position.sub(bat.position);
-  // fios vermelho (BAT+, pad 1) e preto (BAT-, pad 2): do fundo do plugue ate a ponta da bateria (coordenadas da placa)
-  for (const [x, mat, dz] of [[1.424, 'wireRed', 0.8], [-1.076, 'wireBlack', -0.8]]) {
-    const world = [[x, -9.0, 15.525], [x, -11.5, 15.3], [x + 3, -13.4, 14.0], [14, -13.0, 11.6], [24, -11.6, 6.5],
-      [28.6, -8.0, dz], [28.0, -5.0, -3.0 + dz], [25.5, -4.6, -4.0 + dz]];
-    const rel = world.map(([a, b, c]) => [a - bat.position.x, b - bat.position.y, c - bat.position.z]);
-    const m = new THREE.Mesh(M.wireGeo(rel, 0.55, 120), M.MAT[mat]);
-    m.castShadow = m.receiveShadow = true;
-    bat.add(m);
-  }
+  // bateria + velcro (por baixo, eixo longo de tras para a frente, ponta dos fios virada para o J5)
+  const bat = M.batteryPack(); bat.position.set(0, BOT, 2.0); bat.rotation.y = -Math.PI / 2; place(bat, 'BATTERY');
+  // plugue JST entra no J5 pela frente; os fios saem para a frente, passam pela borda e descem ate a bateria
+  const plug = M.jstPlug(); plug.position.set(0.174, J5_CY, J5_MOUTH_Z - 3.6); plug.rotation.x = -Math.PI / 2; place(plug, 'PLUG');
+  [[1.424, 'wireRed', 1.3], [-1.076, 'wireBlack', -1.3]].forEach(([x, mat, xe], j) => {
+    const z0 = J5_MOUTH_Z + 1.0;
+    const pts = [[x, J5_CY, z0], [x, J5_CY, z0 + 3.5], [(x + xe) / 2, J5_CY - 1.2, z0 + 7.5], [xe, -1.5, 31.2],
+      [xe, -6.5, 32.2], [xe, -9.6, 31.2], [xe, -8.2, 29.4], [xe, -6.4, 28.2], [xe, -6.0, 26.8]];
+    const w = new THREE.Mesh(M.wireGeo(pts, 0.55, 140), M.MAT[mat]);
+    w.castShadow = w.receiveShadow = true;
+    w.geometry.userData.fullCount = w.geometry.index.count;
+    const grp = new THREE.Group(); grp.add(w); place(grp, 'BATWIRE' + j);
+  });
 }
 
 function motorPads(mo, holes) {
@@ -366,6 +375,7 @@ function apply(t) {
   fadeQuad.visible = fadeQuad.material.opacity > 0.001;
   if (!freeCam) {
     const c = cameraAt(t);
+    if (window.__camOverride) Object.assign(c, window.__camOverride(THREE)); // so para conferencia
     camera.position.copy(c.pos);
     camera.lookAt(c.target);
     camera.fov = c.fov;
