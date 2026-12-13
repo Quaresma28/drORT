@@ -1,6 +1,6 @@
 # drORT — Walkthrough do painel web
 
-Vídeo curto (~42 s, 1920x1080, 60 fps) para o slide do painel web. Ele usa o painel real do drORT, recriado a partir do print (o mesmo da cena 4).
+Vídeo curto (~46 s, 1920x1080, 60 fps) para o slide do painel web. Ele usa o painel real do drORT, recriado a partir do print (o mesmo da cena 4).
 - Uma câmera virtual passa por cada área do painel: aproxima, destaca a área com um contorno e escurece o resto.
 - Na coluna da direita fica a lista das áreas, e a área atual aparece aberta com a sua função.
 - Os números do painel (atitude, gráfico, IMU, motores, loop) se mexem como se o drone estivesse estabilizado na gimbal. São valores ilustrativos.
