@@ -61,3 +61,16 @@ python tools/exporta_kicad.py ../cena1/kicad/Drone.kicad_sch ../cena1/kicad/Dron
 - `src/sch.js`: desenho do esquemático (folha A4, carimbo, símbolos, fios, rótulos, destaque de rede).
 - `src/pcb.js`: desenho da placa (cobre, zonas, pads, vias, serigrafia, contorno).
 - `src/main.js`: roteiro (passos, textos, tempos), janela no estilo do KiCad, câmera, cursor e coluna de texto. Os textos e tempos ficam no topo: `SCH_STEPS`, `PCB_STEPS`, `STEP`, `PSTEP`.
+
+## Gravação de tela do KiCad real (`gravacao/`)
+
+Versão "screen recording": o KiCad 10 de verdade (imagem Docker `kicad/kicad:10.0`, com o locale pt_BR
+gerado) roda num Xvfb 1920x1080 com openbox. O `grava_kicad.py` controla mouse e teclado via `xdotool`
+e grava com `ffmpeg -f x11grab` três trechos: esquemático → editor da PCI → visualizador 3D.
+O `monta_video.sh` junta tudo, corta as esperas de carregamento e gera `out/drORT_kicad_gravacao_1080p60.mp4`.
+
+Ajustes usados na gravação (somente na cópia de trabalho do projeto, sem mexer em `cena1/kicad`):
+- `eeschema.json`: `system.units = 1` (mm). `kicad_common.json`: `input.center_on_zoom = false` (zoom no cursor).
+- Empilhamento com máscara `Purple` e acabamento ENIG no `.kicad_pcb`, e `3d_viewer.json: use_stackup_colors = true`
+  para o 3D sair roxo como a placa real.
+- `KICAD10_3DMODEL_DIR=/proj/3dmodels` para carregar os modelos 3D da pasta do projeto.
