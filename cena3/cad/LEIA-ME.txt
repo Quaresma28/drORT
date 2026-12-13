@@ -1,0 +1,56 @@
+GIMBAL DE TESTE PARA DRONE - 3 eixos + base giratoria
+Feito para o drone ESP32 de 127 mm (diagonal motor a motor), helice 55 mm, ~95 g,
+com caixa da bateria embaixo da placa (hoje 45 x 30 mm).
+O suporte e AJUSTAVEL: aceita caixa de ate 64 mm no sentido da viga e de 30 a 48 mm no outro sentido.
+
+PECAS (todas cabem em mesa 200 x 200, ja deitadas na posicao de impressao, sem suporte)
+  suporte_drone.stl   x1  (moldura + viga, 196 mm: se ficar justo na mesa, gire 45 graus no fatiador)
+  sapata.stl          x2
+  anel_interno_X.stl  x2
+  anel_interno_Y.stl  x2
+  anel_externo_X.stl  x2
+  anel_externo_Y.stl  x2
+  braco.stl           x2
+  cubo.stl            x1
+  base.stl            x1
+  tampa.stl           x1
+
+IMPRESSAO: PLA ou PETG, 3 paredes, 20 a 30% de preenchimento. Na base pode usar mais preenchimento (peso ajuda a nao tombar).
+
+PARAFUSOS (todos M3; nos furos de 2,8 mm o parafuso abre rosca no plastico)
+   2x M3x25  parafusos de aperto da moldura (um de cada lado)
+   2x enforca-gato de 250 mm (largura de 2,5 a 4,8 mm) - 200 mm fica curto
+  16x M3x8   emendas dos aneis (2 por emenda, de cima para baixo)
+   4x M3x16  pivos: anel interno -> suporte do drone (2) e anel externo -> anel interno (2)
+   6x M3x20  pivos: braco -> anel externo (2), bracos -> cubo (4)
+   1x M3x20  tampa -> eixo da base
+   6x arruela M3 nos pivos (uma entre as duas pecas em cada pivo)
+
+MONTAGEM
+  1. Aneis: junte os quartos alternando X e Y. Os quartos X ficam com a aba embaixo, os Y com a aba em cima.
+  2. Coloque a moldura em volta da caixa da bateria. A viga sai pelas faces menores da caixa.
+     Rosqueie os 2 parafusos M3x25 de fora para dentro nos blocos das paredes compridas,
+     encaixe uma sapata na ponta de cada um (o furinho da sapata vai na ponta do parafuso)
+     e aperte os dois por igual ate a caixa ficar presa.
+     Centralizar: o risco maior em cima da moldura marca o meio. Use os riscos de 5 em 5 mm
+     para deixar a caixa com a mesma sobra dos dois lados no sentido da viga, e de o mesmo
+     numero de voltas nos dois parafusos para centralizar no outro sentido.
+     Se o fio da bateria sair por uma face menor, passe ele por cima ou por baixo da viga.
+  2b. TRAVA DE SEGURANCA (obrigatoria antes de ligar os motores): passe cada enforca-gato
+     por um rasgo de um lado, por cima do drone, pelo rasgo do outro lado e por baixo da caixa,
+     fechando o laco. Aperte firme mas sem esmagar o ESP. Corte a sobra rente, com a ponta
+     virada para baixo (a ponta da helice passa a uns 4 mm das orelhas).
+     O atrito das sapatas so centraliza a caixa; quem impede o drone de sair e o enforca-gato.
+     Ajuste o centro de massa com os enforca-gatos ja colocados (eles tambem pesam).
+  3. Suporte -> anel interno (eixo X), anel interno -> anel externo (eixo Y), anel externo -> bracos.
+     Nos pivos aperte so ate encostar e volte um pouco: tem que girar solto.
+  4. Bracos parafusados em cima do cubo; cubo encaixa no eixo da base; tampa por cima com M3x20.
+  5. Prenda a base na mesa (4 furos de 4,5 mm) ou use grampo / fita dupla face.
+
+AJUSTE DO CENTRO DE MASSA (sem reimprimir nada):
+  Com os parafusos um pouco frouxos, a moldura desliza para cima e para baixo na caixa. Com tudo montado e os motores DESLIGADOS,
+  gire o drone com a mao e solte.
+  Se ele sempre volta a ficar de pe: o eixo esta ACIMA do centro de massa, desca a moldura.
+  Se ele tende a virar de cabeca para baixo: o eixo esta ABAIXO do centro de massa, suba a moldura.
+  Quando ele ficar parado em qualquer angulo que voce deixar, aperte os dois parafusos.
+  Trocou a bateria? Repita o ajuste: bateria diferente muda o peso e o centro de massa.
