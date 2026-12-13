@@ -102,13 +102,27 @@ function buildNets() {
   }
 }
 
-// fios curtos da bateria ate o plugue (so no esquematico)
+// fios da bateria ate o plugue (so no esquematico): mesmas pontas dos fios do drone montado,
+// levadas para a pose do esquematico da bateria e do plugue, ligadas por uma curva suave
 const batLeads = new THREE.Group(); scene.add(batLeads);
+function toSchem(name, v, isDir) {
+  const S = SCHEM[name], F = parts[name].userData;
+  const q = S.quat.clone().multiply(F.finalQuat.clone().invert());
+  if (isDir) return v.clone().applyQuaternion(q).normalize();
+  return v.clone().sub(F.finalPos).applyQuaternion(q).multiplyScalar(S.scale.x / F.finalScale.x).add(S.pos);
+}
 function buildLeads() {
-  [[-63.6, MAT.wireRed], [-60.4, MAT.wireBlack]].forEach(([z, m]) => {
-    const pts = [[114.5, 5.0, z], [113, 6.2, z], [112, 6.6, z * 0.5 + -62 * 0.5]].map(p => new THREE.Vector3(...p));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.9, 8), m);
-    mesh.castShadow = true; batLeads.add(mesh);
+  [0, 1].forEach(j => {
+    const src = parts['BATWIRE' + j].children[0];
+    const path = src.geometry.parameters.path;
+    const a = toSchem('PLUG', path.getPoint(0)), ta = toSchem('PLUG', path.getTangent(0), true);
+    const b = toSchem('BATTERY', path.getPoint(1)), tb = toSchem('BATTERY', path.getTangent(1), true);
+    const k = a.distanceTo(b) * 0.42;
+    const curve = new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(ta, k).add(new THREE.Vector3(0, -2, 0)),
+      b.clone().addScaledVector(tb, -k).add(new THREE.Vector3(0, -2, 0)), b);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.85, 10), src.material);
+    mesh.castShadow = true; mesh.geometry.userData.fullCount = mesh.geometry.index.count;
+    batLeads.add(mesh);
   });
 }
 
@@ -124,17 +138,24 @@ function setupParts() {
     e.set(rx, ry, rz, 'YXZ'); q.setFromEuler(e);
     SCHEM[name] = { pos: new THREE.Vector3(x, y, z), quat: q.clone().multiply(p.userData.finalQuat), scale: p.userData.finalScale.clone().multiplyScalar(s) };
   }
+  // o plugue fica encaixado no J5, na mesma posicao relativa do drone montado
+  {
+    const J = SCHEM.J5, jf = parts.J5.userData, pf = parts.PLUG.userData;
+    const ext = J.quat.clone().multiply(jf.finalQuat.clone().invert()), k = J.scale.x / jf.finalScale.x;
+    SCHEM.PLUG = { pos: pf.finalPos.clone().sub(jf.finalPos).applyQuaternion(ext).multiplyScalar(k).add(J.pos),
+      quat: ext.clone().multiply(pf.finalQuat), scale: pf.finalScale.clone().multiplyScalar(k) };
+  }
   // quando cada peca aparece no esquematico
   GROUPS.forEach((G, gi) => G.parts.forEach((name, k) => {
     ROLE[name] = { appear: T_GROUPS0 + gi * T_GROUP + 0.25 + k * 0.12 };
   }));
   // montagem: ordem e instante (relativo ao inicio da montagem)
   const order = [
-    [['C1', 'C2', 'C3', 'FB1'], 2.6, 0.15], [['Q1', 'Q2', 'Q3', 'Q4', 'R1', 'R2', 'R3', 'R4'], 3.3, 0.1], [['U3', 'J5'], 4.3, 0.2],
+    [['C1', 'C2', 'C3', 'FB1'], 2.6, 0.15], [['Q1', 'Q2', 'Q3', 'Q4', 'R1', 'R2', 'R3', 'R4'], 3.3, 0.1], [['U3'], 4.3, 0],
     [['HDR_L', 'HDR_R'], 5.0, 0.15], [['U2'], 5.6, 0], [['U1'], 6.5, 0],
     [[0, 1, 2, 3].flatMap(i => ['PE' + i, 'TORRE' + i, 'ELASTIC' + i]), 7.4, 0.05], [['MOTOR0', 'MOTOR1', 'MOTOR2', 'MOTOR3'], 8.4, 0.12],
     [Object.keys(parts).filter(n => n.startsWith('SCREW')), 9.3, 0.025], [Object.keys(parts).filter(n => n.startsWith('WIRE') || n.startsWith('SOLDER')), 10.0, 0.04],
-    [['PROP0', 'PROP1', 'PROP2', 'PROP3'], 10.9, 0.12], [['BATTERY', 'PLUG'], 12.0, 0.25], [['BATWIRE0', 'BATWIRE1'], 13.2, 0.1],
+    [['PROP0', 'PROP1', 'PROP2', 'PROP3'], 10.9, 0.12], [['J5', 'PLUG', 'BATTERY'], 12.0, 0.12], [['BATWIRE0', 'BATWIRE1'], 13.2, 0.1],
   ];
   for (const [names, t0, step] of order) names.forEach((n, k) => {
     if (!parts[n]) return;
@@ -355,7 +376,13 @@ function apply(t) {
   camera.setViewOffset(W, H, shift * W / 1920, cam.offY * H / 1080, W, H);
 
   for (const n of Object.keys(parts)) placePart(n, t);
-  batLeads.visible = t > ROLE.BATTERY.appear + 0.5 && t < ROLE.BATTERY.fly0;
+  // fios da bateria: crescem do plugue ate a bateria depois que os dois aparecem
+  const leadT0 = Math.max(ROLE.BATTERY.appear, ROLE.PLUG.appear) + 0.55;
+  batLeads.visible = t > leadT0 && t < ROLE.J5.fly0;
+  for (const m of batLeads.children) {
+    const full = m.geometry.userData.fullCount;
+    m.geometry.setDrawRange(0, Math.floor(full * smooth((t - leadT0) / 0.7) / 6) * 6);
+  }
 
   // placa: sobe e aparece no comeco da montagem
   const b = smooth((t - T_ASM0 - 1.0) / 1.8);
@@ -489,8 +516,8 @@ async function init() {
   }
   MOTORS.forEach((mo, i) => { const d = blurDisc(mo.dir); parts['PROP' + i].add(d); blur.push(d); });
   buildNets();
-  buildLeads();
   setupParts();
+  buildLeads();
   buildComposer();
   dof.bokehScale = 2.0;
   bloom.intensity = 0.16; bloom.luminanceMaterial.threshold = 0.97;

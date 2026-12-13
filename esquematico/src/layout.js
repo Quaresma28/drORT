@@ -15,7 +15,7 @@ export const ROWS = [14, 40, 66, 92];   // linhas dos 4 canais de motor (z)
 const D2R = Math.PI / 180;
 // pose de cada peca no esquematico: [x, y, z, escala, rotX, rotY, rotZ]
 export const POSE = {
-  BATTERY: [140, 0, -62, 1, Math.PI, Math.PI / 2, 0],
+  BATTERY: [162, 0, -62, 1, Math.PI, Math.PI / 2, 0],
   PLUG: [106, 6.6, -62, 2.2, 0, -Math.PI / 2, 0],
   J5: [90, 0, -62, 2.2, 0, Math.PI / 2, 0],
   U3: [52, 0, -62, 2.6, 0, 0, 0],
@@ -33,7 +33,8 @@ ROWS.forEach((z, i) => {
   POSE['Q' + (i + 1)] = [5, 0, z, 3, 0, -FP['Q' + (i + 1)] * D2R, 0];
   POSE['R' + (i + 1)] = [-20, 0, z + 2, 5, 0, (90 - FP['R' + (i + 1)]) * D2R, 0];
   POSE['MOTOR' + i] = [52, 0, z, 1.8, 0, 0, 0];
-  POSE['PROP' + i] = [52, 20.6 * 1.8 + 1, z, 0.3, 0, 0, 0];
+  // helices maiores; as de linhas impares ficam um pouco mais altas para as pontas nao se cruzarem
+  POSE['PROP' + i] = [52, 20.6 * 1.8 + 1 + (i % 2) * 2.2, z, 0.46, 0, 0, 0];
 });
 
 // ---------------------------------------------------------------- redes (polilinhas no plano dos fios)
@@ -113,7 +114,7 @@ export const NETS = [
 // ---------------------------------------------------------------- grupos de pecas (ordem em que aparecem)
 export const GROUPS = [
   { title: 'J5 · Bateria LiPo 1S', text: '3,7 V. Alimenta os motores direto e a eletrônica através do conversor.',
-    parts: ['BATTERY', 'PLUG', 'J5'], at: [118, -62], dist: 230 },
+    parts: ['BATTERY', 'PLUG', 'J5'], at: [128, -62], dist: 230 },
   { title: 'U3 · Conversor TPS63802', text: 'Buck-boost: transforma a tensão da bateria em 3,3 V estáveis para a eletrônica.',
     parts: ['U3'], at: [52, -62], dist: 190 },
   { title: 'C1–C3 e FB1 · Filtragem', text: 'A ferrite e os capacitores (100 nF e 2 × 10 µF) seguram o ruído dos motores longe do ESP32 e do sensor.',
