@@ -98,6 +98,18 @@ class View:
     def goto(self, x, y, dur=0.8):
         move(*self.scr(x, y), dur)
 
+    def center_mm(self):
+        return (self.cx - self.ox) / self.s, (self.cy - self.oy) / self.s
+
+    def pan_view(self, x, y, dur=1.5, approach=0.45):
+        """arrasta (botao do meio) para que o ponto (x, y) em mm fique no centro da tela"""
+        px, py = self.center_mm()
+        dx, dy = -(x - px) * self.s, -(y - py) * self.s
+        sx, sy = self.cx - dx / 2, self.cy - dy / 2
+        move(sx, sy, approach)
+        drag(2, sx + dx, sy + dy, dur)
+        self.ox += dx; self.oy += dy
+
 
 # ------------------------------------------------------------ gravacao (ffmpeg x11grab)
 def rec_start(name):
@@ -137,53 +149,19 @@ xdo('mousemove', *map(int, cur)); time.sleep(0.5)
 SCH = View(4.3, 476, 102, 1113, 553)        # vista "caber na tela" (Z 1,20), medida na tela
 
 r = rec_start('1_esquematico')
-pause(2.0)
-# 1) alimentacao: U3 e J5
-SCH.goto(198, 57, 1.4); pause(0.3)
-SCH.zoom(6); pause(0.4)
-SCH.pan_to_center(0.9); pause(0.5)
-SCH.goto(176.4, 58.6, 0.8); pause(0.3); click(); log('U3 selecionado'); pause(3.0)
-SCH.goto(220.0, 61.6, 0.9); pause(0.3); click(); log('J5'); pause(2.2)
-key('Escape'); pause(0.4)
-# 2) filtragem: FB1, C1-C3
-SCH.zoom(-3); pause(0.3)
-SCH.goto(122, 61, 1.1); pause(0.2)
-SCH.zoom(3); pause(0.3)
-SCH.pan_to_center(0.8); pause(0.4)
-SCH.goto(138.4, 59.7, 0.8); pause(0.2); click(); log('FB1'); pause(2.6)
-SCH.goto(114.3, 63.5, 0.8); pause(0.2); click(); log('C2'); pause(2.0)
-key('Escape'); pause(0.3)
-# 3) ESP32
-SCH.zoom(-3); pause(0.3)
-SCH.goto(64, 76, 1.2); pause(0.2)
-SCH.zoom(2); pause(0.3)
-SCH.pan_to_center(0.8); pause(0.4)
-SCH.goto(66, 70, 0.8); pause(0.2); click(); log('U1'); pause(3.0)
-key('Escape'); pause(0.3)
-# 4) MPU-6050
-SCH.zoom(-2); pause(0.3)
-SCH.goto(142, 94.5, 1.2); pause(0.2)
-SCH.zoom(3); pause(0.3)
-SCH.pan_to_center(0.8); pause(0.4)
-SCH.goto(144, 94.5, 0.7); pause(0.2); click(); log('U2'); pause(2.6)
-key('Escape'); pause(0.3)
-# 5) motores e MOSFETs
-SCH.zoom(-3); pause(0.3)
-SCH.goto(212, 95, 1.2); pause(0.2)
-SCH.zoom(2); pause(0.3)
-SCH.pan_to_center(0.8); pause(0.4)
-SCH.goto(238.5, 80.0, 0.9); pause(0.2); click(); log('Q1'); pause(2.6)
-SCH.goto(179, 73.6, 1.0); pause(0.2); click(); log('J1'); pause(2.0)
-key('Escape'); pause(0.3)
-# 6) visao geral e destaque da rede MOTOR1 (do ESP32 ate o Q1)
+pause(1.4)
+# passeio continuo pelo esquematico, sem clicar em nada: ESP32 -> filtro -> regulador/bateria -> motores -> IMU
+SCH.goto(66, 76, 1.0); pause(0.1)
+SCH.zoom(5); pause(0.5)
+SCH.pan_view(70, 78, 0.7); log('ESP32'); pause(0.9)
+SCH.pan_view(124, 62, 1.5); log('filtro'); pause(0.9)
+SCH.pan_view(200, 62, 1.5); log('regulador e bateria'); pause(0.9)
+SCH.pan_view(222, 96, 1.4); log('motores'); pause(1.0)
+SCH.pan_view(146, 96, 1.5); log('IMU'); pause(0.9)
 key('Home'); SCH.reset(); pause(1.2)
-SCH.goto(254.6, 80.0, 1.3); pause(0.4)
-key('grave'); log('destaque MOTOR1'); pause(1.6)
-SCH.goto(45.0, 104.1, 2.2); pause(2.2)
-SCH.goto(150, 150, 1.0); pause(0.2); key('grave'); pause(0.8)
-# 7) abre a placa
-move(1270, 62, 1.3); pause(1.4)
-click(); log('abrir PCB'); pause(0.5)
+# abre a placa pelo botao da barra de ferramentas
+move(1270, 62, 1.0); pause(0.9)
+click(); log('abrir PCB'); pause(0.4)
 rec_stop(r)
 
 # ============================================================ 2. placa
@@ -194,33 +172,18 @@ cur[:] = [1270, 62]
 PCB = View(8.915, 540 - 154.911 * 8.915, 139 - 25.887 * 8.915, 972, 572)
 
 r = rec_start('2_placa')
-pause(1.6)
-# 1) contorno: passa pelo braco
-PCB.goto(176, 47, 1.4); pause(0.2)
-PCB.goto(166, 37, 0.9); pause(0.6)
-# 2) clica numa trilha de potencia (3 mm)
-PCB.goto(226.5, 49.5, 1.4); pause(0.3); click(); log('trilha 3 mm'); pause(3.0)
-key('Escape'); pause(0.3)
-# 3) aproxima o centro
-PCB.goto(203.7, 72, 1.1); pause(0.2)
-PCB.zoom(3); pause(0.3)
-PCB.pan_to_center(0.8); pause(0.6)
-# 4) destaca a rede MOTOR1 (mesma do esquematico) e a SDA
-PCB.goto(188.2, 65.15, 1.0); pause(0.3); key('grave'); log('MOTOR1 na placa'); pause(2.6)
-PCB.goto(204.92, 74.52, 1.0); pause(0.3); key('grave'); log('SDA'); pause(2.4)
-PCB.goto(212, 100, 0.8); key('grave'); pause(0.4)
-key('Home'); PCB.reset(); pause(1.0)
-# 5) camadas: esconde a frente (F.Cu), mostra; esconde o verso (B.Cu), mostra
-move(1692, 189, 1.3); pause(0.4); click(); log('F.Cu oculta'); pause(2.4)
-click(); pause(1.0)
-move(1692, 207, 0.6); pause(0.3); click(); log('B.Cu oculta'); pause(2.2)
-click(); pause(1.0)
-# 6) zonas: esvazia e preenche de novo (o KiCad calcula na hora)
-PCB.goto(203, 110, 1.2); pause(0.4)
-key('ctrl+b'); log('zonas vazias'); pause(2.2)
-key('b'); log('preenchendo zonas'); pause(3.5)
-# 7) visualizador 3D
-key('alt+3'); log('3D'); pause(0.6)
+pause(1.3)
+# aproxima o centro e percorre os quatro bracos, sem clicar em nada
+PCB.goto(203.7, 72, 1.0); pause(0.1)
+PCB.zoom(3); pause(0.4)
+PCB.pan_view(203.7, 74, 0.6); log('centro'); pause(0.8)
+PCB.pan_view(176, 47, 1.4); log('braco 1'); pause(0.6)
+PCB.pan_view(232, 47, 1.4); log('braco 2'); pause(0.6)
+PCB.pan_view(232, 101, 1.4); log('braco 3'); pause(0.6)
+PCB.pan_view(176, 101, 1.4); log('braco 4'); pause(0.6)
+key('Home'); PCB.reset(); pause(1.2)
+# visualizador 3D
+key('alt+3'); log('3D'); pause(0.5)
 rec_stop(r)
 
 # ============================================================ 3. visualizador 3D
@@ -231,10 +194,10 @@ xdo('windowmove', w, 0, 0); xdo('windowsize', w, 1920, 1080); time.sleep(4)
 cur[:] = [960, 540]
 xdo('mousemove', 960, 540)
 r = rec_start('3_3d')
-pause(1.5)
-move(800, 600, 0.8); pause(0.2)
-drag(1, 1150, 420, 3.2); pause(0.6)
-drag(1, 950, 380, 2.4); pause(0.4)
-wheel(2, 0.3); pause(1.5)
+pause(1.0)
+move(800, 600, 0.6); pause(0.1)
+drag(1, 1150, 420, 2.6); pause(0.4)
+drag(1, 950, 380, 1.8); pause(0.3)
+wheel(2, 0.25); pause(1.2)
 rec_stop(r)
 log('fim')
