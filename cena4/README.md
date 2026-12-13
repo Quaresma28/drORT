@@ -1,16 +1,15 @@
 # drORT — Cena 4: "Ajuste de Kp, Ki e Kd no painel web"
 
 A tela é dividida assim:
-- À esquerda, o painel web, com os três controles do PID.
+- À esquerda, o **painel web do drORT**, recriado a partir do print do painel real. Os blocos são: Atitude em tempo real, Motores, Ganhos de roll e pitch e Referência de nível.
 - À direita, em cima, o drone 3D pairando ao ar livre, com gramado, árvores e céu.
 - À direita, embaixo, o gráfico do ângulo de roll.
 
-**O drone, o gráfico e o número do painel saem da mesma simulação**, quadro a quadro.
+Um **cursor simulado** edita os ganhos na tabela "Ganhos de roll e pitch". Ele clica no campo, digita o valor e clica em "Aplicar ganhos" e em "Iniciar retorno a 0°". Depois disso o drone reage em tempo real.
 
-Usa o mesmo drone montado e o mesmo pós-processamento das cenas anteriores (`../cena1/src` e `../cena1/public`).
-Por isso **a pasta `cena1` precisa estar ao lado da `cena4`**. A luz de estúdio foi trocada por sol e céu de dia, e o cenário (céu, gramado e árvores) é gerado no código.
+**O drone, o gráfico e os números vivos do painel saem da mesma simulação**, quadro a quadro. Os números vivos são Roll, a taxa alvo/medida, os motores M1–M4 e o giroscópio.
 
-O painel é **genérico**. Ele segue o visual do painel do drORT que aparece no vídeo do ensaio: fundo escuro e cabeçalho "drORT · Bancada de estabilização". A parte dos ganhos do PID não aparece no vídeo, então foi reconstruída nesse estilo.
+Usa o mesmo drone montado e o mesmo pós-processamento das cenas anteriores (`../cena1/src` e `../cena1/public`). Por isso **a pasta `cena1` precisa estar ao lado da `cena4`**.
 
 ## Como rodar (Windows, PowerShell)
 
@@ -21,9 +20,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-`npm.cmd run dev` abre o preview no navegador (normalmente http://localhost:5176).
-
-Para gerar o vídeo final (1920x1080, 60 fps, quadro a quadro) use o comando abaixo. A saída é `out/drORT_cena4_1080p60.mp4`.
+Para gerar o vídeo final (1920x1080, 60 fps, quadro a quadro). A saída é `out/drORT_cena4_1080p60.mp4`.
 
 ```
 npm.cmd run render -- --w 1920 --h 1080 --fps 60 --name drORT_cena4_1080p60
@@ -31,42 +28,39 @@ npm.cmd run render -- --w 1920 --h 1080 --fps 60 --name drORT_cena4_1080p60
 
 ## Simulação (valores ilustrativos)
 
-Um eixo (roll), simulado de verdade a 600 passos por segundo. A equação é `I·θ'' = −c·θ' + m + d`:
-- `θ` é o ângulo. Positivo levanta o lado esquerdo.
-- `c = 3` é o amortecimento natural do ar.
-- `m` é o torque dos motores, ou seja, a diferença de empuxo entre os lados.
-  - Ele segue o comando do PID com 0,08 s de atraso.
-  - Tem limite, que é o empuxo máximo.
-- `d = −12` é a perturbação constante. Ela liga em t = 2,5 s, do teste 3 em diante.
+O controle é em cascata, igual aos campos do painel real:
+- `taxa alvo = 4 · Kp de ângulo · (0 − θ)`
+- `u = Kp de taxa · e + Ki de taxa · ∫e + Kd de taxa · ė`, onde `e = taxa alvo − taxa medida`. O integral tem limite.
+- Planta de roll: `ω' = −0,5·ω + 8·m + d`. O motor tem atraso de 0,08 s.
+- A perturbação constante `d` liga em 2,5 s, do teste 3 em diante.
+- Simulação a 600 passos/s. Todo teste começa com 20° de desvio e dura 6 s.
 
-O PID é `u = Kp·e + Ki·∫e − Kd·θ'`, com `e = 0 − θ`. O termo integral tem limite, como nos controladores de voo.
-Todo teste começa com o mesmo desvio de 20°. As hélices do lado que precisa subir giram mais rápido, e o borrão delas fica mais longo.
+| Teste | Kp ângulo | Kp taxa | Ki taxa | Kd taxa | O que acontece |
+|---|---|---|---|---|---|
+| 1: Kp de ângulo baixo | **0,2** | 1 | 0 | 0 | volta devagar |
+| 2: Kp de ângulo alto | **3** | 1 | 0 | 0 | passa do zero e oscila |
+| 3: perturbação constante | **0,8** | 1 | 0 | 0 | fica parado fora do zero (~−2,5°) |
+| 4: Ki corrige o erro | 0,8 | 1 | **2** | 0 | o erro persistente some |
+| 5: Ki demais | 0,8 | 1 | **10** | 0 | passa do ponto e oscila |
+| 6: Kd amortece | 0,8 | 1 | 10 | **0,15** | a oscilação cai |
+| 7: ajuste final | **1,2** | **1,2** | **3** | **0,1** | volta rápido e fica no zero |
 
-| Teste | Kp | Ki | Kd | O que acontece |
-|---|---|---|---|---|
-| 1: Kp baixo | **1,0** | 0 | 0 | volta devagar (ainda ~2° depois de 7 s) |
-| 2: Kp alto | **35** | 0 | 0 | passa do zero e oscila |
-| 3: perturbação constante | **5** | 0 | 0 | volta, mas fica parado em ~−2,4° |
-| 4: Ki corrige o erro | 5 | **4** | 0 | o erro persistente some |
-| 5: Ki demais | 5 | **25** | 0 | passa do ponto e oscila em volta do zero |
-| 6: Kd amortece | 5 | 25 | **1,5** | a oscilação cai |
-| 7: ajuste final | **10** | **8** | **2** | volta rápido, pouca oscilação, fica no zero |
+Como o firmware real grava os valores em float32, os campos mostram, por exemplo, `0.800000012`.
 
-No fim, o painel mostra os três ganhos selecionados. Na tela aparece "Kp 10,0 · Ki 8,0 · Kd 2,00 — esses três ganhos juntos estabilizam o drone nesta simulação", e logo abaixo a observação de que os ganhos reais do drORT serão definidos nos ensaios na gimbal.
+No final aparecem os ganhos que estabilizam o drone nesta simulação, com o aviso de que os ganhos reais do drORT serão definidos nos ensaios na gimbal.
 
-## Roteiro (66 s)
+## Roteiro (~69,7 s)
 
-- 0–3 s: o layout aparece, com o drone pairando nivelado.
-- Cada teste dura 8,5 s:
-  - 1,5 s de preparo: o rótulo aparece com fade, o controle do teste se move e o drone é levado a 20°;
-  - 7 s de simulação, com a curva sendo desenhada em tempo real;
-  - as curvas anteriores ficam esmaecidas ao fundo.
-- 62,5–66 s: os ganhos finais ficam em destaque, depois vem o fade.
+- 0–4 s: o painel aparece inteiro e dá zoom nas colunas Motores e Ganhos.
+- Cada teste tem duas partes:
+  - **preparo:** o cursor edita o campo, clica em "Aplicar ganhos" e depois em "Iniciar retorno a 0°";
+  - **simulação:** dura 6 s, com a curva sendo desenhada ao vivo. As curvas anteriores ficam esmaecidas.
+- Últimos ~3,6 s: os ganhos finais ficam em destaque, depois vem o fade.
 
 ## Arquivos
 
-- `src/timeline.js`: simulação PID, testes, ganhos e roteiro.
-- `src/ui.js`: painel, gráfico e rótulos (canvas 2D por quadro).
+- `src/timeline.js`: simulação, testes, roteiro do cursor e estado dos campos.
+- `src/page.js`: recriação vetorial do painel web real.
+- `src/ui.js`: enquadramento do painel, gráfico e rótulos.
 - `src/outdoor.js`: céu, gramado e árvores.
 - `src/main.js`: drone, câmera e montagem do quadro.
-- `render/render.mjs` (vídeo final) e `render/snap.mjs` (quadros soltos para conferência).

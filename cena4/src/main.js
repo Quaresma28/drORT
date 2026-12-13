@@ -137,7 +137,7 @@ function apply(t) {
   fadeQuad.material.opacity = 1 - fade;
   fadeQuad.visible = fadeQuad.material.opacity > 0.001;
 
-  drawUI(st, fade);
+  drawUI(st, t, fade);
   uiTex.needsUpdate = true;
 }
 
