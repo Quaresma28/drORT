@@ -1,12 +1,12 @@
-// drORT: painel web do drORT-Flix.
+// drORT: painel web do drORT-Voo.
 // Roda numa tarefa propria no nucleo 0 (junto com o Wi-Fi e o Bluetooth), com
 // prioridade baixa. O voo continua sozinho no nucleo 1. O painel nao mexe direto
 // no controle: ele manda comandos do console do Flix (os mesmos do Monitor Serial),
 // que o loop executa entre um ciclo e outro. So o botao DESARMAR age na hora.
 //
-// Rede: a do WifiConfig.h (casa ou sitio, escolha no topo do drORT_flix.ino).
+// Rede: a do WifiConfig.h (casa ou sitio, escolha no topo do drORT_voo.ino).
 // Sem WifiConfig.h, ou se a rede nao conectar em 15 s, o drone cria a propria
-// rede "drORT-Flix" (senha drort1234) e o painel fica em http://192.168.4.1
+// rede "drORT-Voo" (senha drort1234) e o painel fica em http://192.168.4.1
 // Na sua rede: http://drort.local (ou o IP que aparece no roteador).
 
 #include <WiFi.h>
@@ -20,7 +20,7 @@
 #endif
 
 int webEnabled = 1;
-const char *WEB_AP_SSID = "drORT-Flix";
+const char *WEB_AP_SSID = "drORT-Voo";
 const char *WEB_AP_PASSWORD = "drort1234";
 const int WEB_COMMAND_LENGTH = 96;
 const int WEB_CONSOLE_SIZE = 4096;
@@ -88,7 +88,7 @@ void printWebInfo() {
 		print("Web panel disabled (p WEB_ENABLE 1, then reboot)\n");
 		return;
 	}
-	print("Mode: %s\n", webStationMode ? "home network" : "own network drORT-Flix (password drort1234)");
+	print("Mode: %s\n", webStationMode ? "home network" : "own network drORT-Voo (password drort1234)");
 	print("Panel: http://%s  or  http://drort.local\n", webAddress);
 	if (webStationMode) print("RSSI: %d dBm\n", WiFi.RSSI());
 }

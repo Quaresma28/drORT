@@ -1,4 +1,4 @@
-drORT-Flix: o firmware do Flix (github.com/okalachev/flix) rodando no drORT
+drORT-Voo: o firmware do Flix (github.com/okalachev/flix) rodando no drORT
 =============================================================================
 
 O QUE E
@@ -38,13 +38,13 @@ NOVO NESTA VERSAO
 
 PAINEL WEB
 ----------
-Rede: no topo do drORT_flix.ino, deixe ativa "#define casa" ou "#define sitio"
+Rede: no topo do drORT_voo.ino, deixe ativa "#define casa" ou "#define sitio"
 e coloque o seu WifiConfig.h na MESMA pasta do .ino (ele aparece como aba).
   - Na sua rede: abra http://drort.local no celular/PC (ou o IP do drone no roteador).
     No Windows, se drort.local nao abrir, use o IP. O IP tambem sai no Monitor
     Serial (comando wifi).
   - Sem WifiConfig.h, ou se a rede nao conectar em 15 s: o drone cria a rede
-    "drORT-Flix" (senha drort1234). Conecte nela e abra http://192.168.4.1
+    "drORT-Voo" (senha drort1234). Conecte nela e abra http://192.168.4.1
 O que tem:
   - Atitude e motores ao vivo, na posicao da PCB.
   - Calibrar nivel, calibracao completa de 6 posicoes (o painel mostra cada posicao),
@@ -59,8 +59,8 @@ Com o drone armado, o painel so deixa mudar parametros e desarmar.
 
 COMPILAR
 --------
-1. Descompacte a pasta drORT_flix inteira (todos os arquivos juntos).
-2. Abra drORT_flix.ino na Arduino IDE. As outras abas abrem sozinhas.
+1. Descompacte a pasta drORT_voo inteira (todos os arquivos juntos).
+2. Abra drORT_voo.ino na Arduino IDE. As outras abas abrem sozinhas.
 3. Placa: Tools -> Board -> esp32-bluepad32 -> ESP32 Dev Module
    (a mesma placa que voce ja usa para o seu firmware).
 4. Upload. Nao precisa de biblioteca extra.

@@ -88,7 +88,7 @@ Parameter parameters[] = {
 
 void setupParameters() {
 	print("Setup parameters\n");
-	storage.begin("drortflix"); // drORT: nome proprio, nao mistura com outros firmwares
+	storage.begin("drortflix"); // drORT: nao renomear, senao as calibracoes ja salvas no drone se perdem
 	// Read parameters from storage
 	for (auto &parameter : parameters) {
 		parameter.initial = parameter.value.get();

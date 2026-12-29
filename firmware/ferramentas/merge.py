@@ -1,7 +1,7 @@
 import re, sys, os
 src, out = sys.argv[1], sys.argv[2]
 headers = ['vector.h','quaternion.h','filter.h','util.h','pid.h','config.h','pagina.h']
-inos = ['drORT_flix.ino'] + sorted(f for f in os.listdir(src) if f.endswith('.ino') and f != 'drORT_flix.ino')
+inos = ['drORT_voo.ino'] + sorted(f for f in os.listdir(src) if f.endswith('.ino') and f != 'drORT_voo.ino')
 sysinc = []
 parts = []
 def clean(name):
@@ -20,11 +20,11 @@ def clean(name):
     return '\n'.join(lines).strip('\n')
 for f in headers + inos:
     parts.append('// ' + '='*70 + '\n// ' + f + '\n// ' + '='*70 + '\n' + clean(f))
-head = """// drORT-Flix - arquivo unico
+head = """// drORT-Voo - arquivo unico
 // Firmware de voo do Flix (C) Oleg Kalachev - https://github.com/okalachev/flix
 // portado para o drORT (ESP32 + MPU6500/6050 + PS4 via Bluepad32).
 // Placa: esp32-bluepad32 -> ESP32 Dev Module.
-// Este arquivo junta todos os arquivos do sketch drORT_flix, na mesma ordem
+// Este arquivo junta todos os arquivos do sketch drORT_voo, na mesma ordem
 // em que a Arduino IDE os junta. Partes trocadas para o drORT: "drORT:".
 """
 body = head + '\n' + '\n'.join('#include ' + i for i in sysinc) + '\n\n' + '\n\n'.join(parts) + '\n'

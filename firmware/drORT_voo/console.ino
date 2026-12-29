@@ -23,7 +23,7 @@ extern float voltage;
 extern ControllerPtr gamepad;
 
 const char* help =
-"drORT-Flix - firmware do Flix portado para o drORT (PS4 via Bluepad32)\n"
+"drORT-Voo - firmware do Flix portado para o drORT (PS4 via Bluepad32)\n"
 "Flix (C) Oleg Kalachev - https://github.com/okalachev/flix\n\n"
 "Commands:\n\n"
 "help - show help\n"

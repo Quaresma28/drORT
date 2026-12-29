@@ -2,19 +2,25 @@
 
 Ponto de partida para discutir a estabilização. Situação em 29/12/2026.
 
+## Nomes
+
+`drORT_voo` é o firmware de voo adaptado do projeto aberto Flix, de Oleg Kalachev. Até
+29/12/2026 ele se chamava `drORT_flix`. A área de memória do drone onde ficam as
+calibrações ainda se chama `drortflix`, de propósito, para não perder o que já foi salvo.
+
 ## Pastas
 
 | Pasta | O que é |
 |---|---|
-| `drORT_flix/` | Port do [Flix](https://github.com/okalachev/flix) (commit b4ccba2) para o drORT, com PS4, painel web, trim e gravador de voo. **Fonte principal**: edite aqui. Guia de uso e testes no `LEIA-ME.txt`. |
-| `drORT_flix_unico/` | O mesmo código num `.ino` só. É gerado, não edite (ver Ferramentas). |
+| `drORT_voo/` | Port do [Flix](https://github.com/okalachev/flix) (commit b4ccba2) para o drORT, com PS4, painel web, trim e gravador de voo. **Fonte principal**: edite aqui. Guia de uso e testes no `LEIA-ME.txt`. |
+| `drORT_voo_unico/` | O mesmo código num `.ino` só. É gerado, não edite (ver Ferramentas). |
 | `drORT_painel_web/` | Firmware próprio do drORT, como estava em 23/12/2026: cascata PID, Mahony, PID vertical, freio lateral, teste guiado. |
 | `antigo_v2.9.3/` | Versão anterior do firmware próprio (21/12/2026), com `MUDANCAS.txt`. Só histórico. |
 | `ferramentas/` | Scripts e página do painel do Flix. |
 
 `WifiConfig.h` **não está aqui** (tem senhas e está no `.gitignore`). Copie
 `WifiConfig.exemplo.h` para a pasta do sketch como `WifiConfig.h` e preencha. O
-`drORT_painel_web` não compila sem ele; o `drORT_flix` compila e cria a rede própria.
+`drORT_painel_web` não compila sem ele; o `drORT_voo` compila e cria a rede própria.
 
 ## Hardware
 
@@ -34,7 +40,7 @@ Q2 GPIO17      Q1 GPIO26
 
 ## Eixos
 
-| | `drORT_flix` | `drORT_painel_web` |
+| | `drORT_voo` | `drORT_painel_web` |
 |---|---|---|
 | Roll positivo | lado direito desce | lado **esquerdo** desce (`STICK_SIGN_ROLL = -1`) |
 | Velocidade de roll | `-gy` | `+gy` |
@@ -47,9 +53,9 @@ Os ganhos **não** podem ser copiados de um para o outro: unidades e escalas dif
 ## O que se sabe dos voos
 
 - Firmware próprio: o dono relatou que não conseguia estabilizar nem controlar bem.
-- `drORT_flix`, primeira versão (sem painel): o dono disse "tudo certo" no teste de bancada
+- `drORT_voo`, primeira versão (sem painel): o dono disse "tudo certo" no teste de bancada
   sem hélices. No voo, saiu para o **lado direito, quase tombando**, visto de trás.
-- `drORT_flix`, versão atual: **nenhum resultado de voo ainda**. Compila; painel conferido
+- `drORT_voo`, versão atual: **nenhum resultado de voo ainda**. Compila; painel conferido
   só no navegador com dados simulados.
 
 ### Causa do desvio para a direita: em aberto
@@ -80,9 +86,9 @@ Rode a partir de `firmware/`:
 
 ```bash
 # painel.html -> pagina.h
-python3 ferramentas/mkpage.py ferramentas/painel.html drORT_flix/pagina.h
-# drORT_flix/ -> arquivo único
-python3 ferramentas/merge.py drORT_flix drORT_flix_unico/drORT_flix_unico.ino
+python3 ferramentas/mkpage.py ferramentas/painel.html drORT_voo/pagina.h
+# drORT_voo/ -> arquivo único
+python3 ferramentas/merge.py drORT_voo drORT_voo_unico/drORT_voo_unico.ino
 # abre o painel com dados falsos em http://127.0.0.1:8765
 python3 ferramentas/painel_simulado.py ferramentas/painel.html
 ```

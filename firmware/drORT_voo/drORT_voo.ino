@@ -1,7 +1,7 @@
 // Copyright (c) 2023 Oleg Kalachev <okalachev@gmail.com>
 // Repository: https://github.com/okalachev/flix
 //
-// drORT-Flix: firmware de voo do Flix portado para o drORT.
+// drORT-Voo: firmware de voo do Flix portado para o drORT.
 // Mudou so o que depende do hardware: MPU em I2C (imu.ino), PWM do nucleo
 // Arduino-ESP32 2.x (motors.ino), controle PS4 pelo Bluepad32 (rc.ino),
 // pinos (config.h) e a retirada do Wi-Fi/MAVLink/log. O estimador, o controle
@@ -10,7 +10,7 @@
 // Placa na Arduino IDE: esp32-bluepad32 -> ESP32 Dev Module.
 
 // Rede do painel web: deixe so uma das duas linhas ativa (nomes do seu WifiConfig.h).
-// Sem WifiConfig.h na pasta, o drone cria a propria rede "drORT-Flix" (senha drort1234).
+// Sem WifiConfig.h na pasta, o drone cria a propria rede "drORT-Voo" (senha drort1234).
 #define casa
 //#define sitio
 
@@ -39,7 +39,7 @@ void sketchStart() {}
 void setup() {
 	setupConfig();
 	setupConsole();
-	print("Initializing drORT-Flix\n");
+	print("Initializing drORT-Voo\n");
 	setupParameters();
 	setupPower();
 	setupLED();
