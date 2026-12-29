@@ -1,0 +1,175 @@
+drORT-Flix: o firmware do Flix (github.com/okalachev/flix) rodando no drORT
+=============================================================================
+
+O QUE E
+-------
+E o firmware de voo do Flix, do Oleg Kalachev, com o minimo de mudancas para
+rodar na placa do drORT e ser pilotado pelo controle PS4 (Bluepad32).
+
+Igual ao Flix (arquivos copiados sem mexer na logica):
+  - estimate.ino  estimador de atitude por quaternion (giroscopio + acelerometro)
+  - control.ino   PID de angulo -> PID de velocidade -> mixer X -> desaturacao
+                  (unica mudanca: CTL_YAW_DIR, para o sentido de giro dos motores)
+  - safety.ino    failsafes: perda do controle -> desce sozinho; inclinacao > 120 graus -> desarma
+  - pid.h, filter.h, vector.h, quaternion.h, time.ino, power.ino
+  - parameters.ino  parametros salvos na flash (mesmos nomes do Flix)
+  - Ganhos padrao do Flix: o Flix tambem usa motores 8520 com MOSFET e 1S.
+
+Adaptado ao drORT:
+  - imu.ino     o Flix le o IMU pela biblioteca FlixPeriph, que nao compila na
+                placa do Bluepad32. Aqui o MPU6500/MPU6050 e lido direto pelo I2C
+                (SDA 21, SCL 22), com os mesmos ajustes da FlixPeriph:
+                giro 2000 graus/s, acelerometro 4 g, filtro de 184 Hz, 1 kHz.
+  - motors.ino  mesmo PWM do Flix (78 kHz, 10 bits), escrito para o nucleo 2.x.
+  - rc.ino      no lugar do receptor SBUS: controle PS4 pelo Bluepad32.
+  - config.h    pinos do drORT.
+  - led.ino     cor do modo na barra de luz do PS4.
+  - console.ino o mesmo console do Flix, sem os comandos de Wi-Fi e log.
+  - web.ino     painel web do drORT (o Flix nao tem; feito para este port).
+  - blackbox.ino  grava os ultimos segundos de cada voo para o painel.
+  Fora: MAVLink e ESP-NOW.
+
+NOVO NESTA VERSAO
+-----------------
+  - Giroscopio calibrado ao ligar. Barra AMARELA = deixe o drone parado, ainda
+    calibrando. So arma depois (antes, armar cedo fazia ele inclinar sozinho).
+  - Trim no D-pad do PS4 (0,5 grau por toque, vibra ao aplicar). Fica salvo.
+  - Painel web com calibracao, trim, PID, teste de motores e grafico do voo.
+
+PAINEL WEB
+----------
+Rede: no topo do drORT_flix.ino, deixe ativa "#define casa" ou "#define sitio"
+e coloque o seu WifiConfig.h na MESMA pasta do .ino (ele aparece como aba).
+  - Na sua rede: abra http://drort.local no celular/PC (ou o IP do drone no roteador).
+    No Windows, se drort.local nao abrir, use o IP. O IP tambem sai no Monitor
+    Serial (comando wifi).
+  - Sem WifiConfig.h, ou se a rede nao conectar em 15 s: o drone cria a rede
+    "drORT-Flix" (senha drort1234). Conecte nela e abra http://192.168.4.1
+O que tem:
+  - Atitude e motores ao vivo, na posicao da PCB.
+  - Calibrar nivel, calibracao completa de 6 posicoes (o painel mostra cada posicao),
+    recalibrar giroscopio.
+  - Trim de roll e pitch.
+  - Teste de cada motor (desarmado).
+  - Todos os parametros do Flix (PID etc.), com o padrao ao lado.
+  - Ultimo voo: grafico de roll, pitch e motores, e um resumo de qual lado trabalhou
+    mais. Botao "Baixar voo (CSV)" para me mandar.
+  - Console do Flix e botao DESARMAR.
+Com o drone armado, o painel so deixa mudar parametros e desarmar.
+
+COMPILAR
+--------
+1. Descompacte a pasta drORT_flix inteira (todos os arquivos juntos).
+2. Abra drORT_flix.ino na Arduino IDE. As outras abas abrem sozinhas.
+3. Placa: Tools -> Board -> esp32-bluepad32 -> ESP32 Dev Module
+   (a mesma placa que voce ja usa para o seu firmware).
+4. Upload. Nao precisa de biblioteca extra.
+   Tamanho: 95% da flash (o Wi-Fi ocupa bastante, como no seu firmware antigo).
+
+MOTORES (vista de cima, frente = lado do Q3/Q4)
+-----------------------------------------------
+        FRENTE
+   Q3 (GPIO16)   Q4 (GPIO13)
+   frente esq.   frente dir.
+         \       /
+          \     /
+          /     \
+         /       \
+   Q2 (GPIO17)   Q1 (GPIO26)
+   tras esq.     tras dir.
+
+Sentido de giro que o Flix espera (CTL_YAW_DIR = 1):
+   Q3 frente esq. = horario         Q4 frente dir. = anti-horario
+   Q2 tras esq.   = anti-horario    Q1 tras dir.   = horario
+(Nos 8520 do Flix: fio azul/vermelho = horario, preto/branco = anti-horario.)
+
+CONTROLE PS4
+------------
+  Analogico esquerdo, cima/baixo  acelerador incremental: empurrar sobe,
+                                  puxar desce, soltar mantem.
+  Analogico esquerdo, lados       yaw (gira no proprio eixo). Soltar = segura o rumo.
+  Analogico direito               inclina para frente/tras/lados (ate 30 graus)
+                                  e nivela sozinho ao soltar.
+  X (cruz)                        arma (so com o acelerador em zero)
+  Circulo ou R2                   DESARMA NA HORA
+  D-pad                           trim: direita/esquerda = roll, cima/baixo = pitch
+  L1 + Triangulo                  calibra o nivel (desarmado, parado, chao plano)
+  Gesto do Flix tambem vale: acelerador em zero + analogico esquerdo todo
+  para a direita arma; todo para a esquerda desarma.
+
+Ao armar, os motores ficam em marcha lenta (10%). Ate o acelerador passar de
+10%, o controle de atitude fica desligado. E assim no Flix.
+
+Cores da barra de luz:
+  amarelo   calibrando o giroscopio: deixe parado (nao arma)
+  azul      desarmado, pronto
+  verde     armado (STAB)
+  roxo      failsafe descendo sozinho (controle perdido)
+  vermelho piscando  IMU com erro (nao arma)
+
+TESTE 1: SEM HELICES, NA MAO (obrigatorio)
+------------------------------------------
+Tire as helices. Ligue o drone, conecte o PS4 (barra azul).
+
+a) Nivel: ponha o drone num lugar plano e aperte L1 + Triangulo.
+   A barra fica roxa por cerca de 1 s e volta azul. Se piscar vermelho, o drone
+   estava mexendo ou torto: tente de novo. A calibracao fica salva.
+
+b) Arme com X. Empurre o analogico esquerdo para cima ate os motores passarem
+   claramente da marcha lenta (uns 2 a 3 s). Solte o analogico.
+
+c) Segure o drone e incline com a mao. O motor do lado que DESCEU deve acelerar:
+     lado direito para baixo  -> aceleram Q4 e Q1
+     lado esquerdo para baixo -> aceleram Q3 e Q2
+     nariz para baixo         -> aceleram Q3 e Q4
+     nariz para cima          -> aceleram Q2 e Q1
+   Se algum estiver ao contrario, NAO VOE: me diga qual.
+
+d) Com o drone nivelado na mao, os analogicos:
+     direito para a direita -> aceleram Q3 e Q2 (para rolar para a direita)
+     direito para frente    -> aceleram Q2 e Q1 (para inclinar para frente)
+
+e) Yaw: gire o drone com a mao no sentido anti-horario, visto de cima.
+   Com CTL_YAW_DIR = 1, aceleram Q4 e Q2. Esses dois precisam ser os motores que
+   GIRAM no sentido anti-horario. Se forem Q3 e Q1 que giram anti-horario,
+   troque o sentido: no arquivo control.ino, linha "int yawDirection = 1;",
+   mude para -1 e grave de novo. (Ou, com o cabo, no Monitor Serial:
+   p CTL_YAW_DIR -1)
+
+f) Desarme com Circulo: os motores param na hora.
+
+TESTE 2: PRIMEIRO VOO
+---------------------
+Lugar aberto, drone no chao plano, com as helices.
+1. Arme com X. Suba o acelerador devagar. Ele deve descolar reto, entre 40% e 70%
+   do acelerador (de 0 ao topo leva cerca de 1,7 s com o analogico todo para cima).
+2. Se virar logo ao descolar, desarme na hora (Circulo ou R2) e me conte o que
+   aconteceu (para que lado virou).
+3. Se o PS4 desconectar, depois de 1 s ele desce sozinho em cerca de 10 s
+   (barra roxa). Ao reconectar, mexa o analogico direito para retomar o controle.
+
+AJUSTES (opcional, com cabo USB e Monitor Serial a 115200, fim de linha "Newline")
+-------------------------------------------------------------------------------
+Os mesmos comandos do Flix:
+  help          lista os comandos
+  imu           mostra o sensor detectado (MPU-6500 ou MPU-6050) e as leituras
+  st            mostra roll, pitch e yaw estimados (confira: lado direito para
+                baixo = roll positivo; nariz para baixo = pitch positivo)
+  rc            mostra os analogicos e o acelerador
+  mfl, mfr, mrl, mrr   gira um motor por 3 s (SEM HELICES): frente esq., frente dir.,
+                tras esq., tras dir.
+  ca            calibracao completa do acelerometro em 6 posicoes (igual ao Flix)
+  p             lista os parametros; "p NOME VALOR" muda e salva
+  Exemplos:
+    p CTL_RATE_R_P 0.05   ganho P de velocidade do roll (padrao do Flix)
+    p CTL_ATT_MAX 0.52    inclinacao maxima em radianos (0.52 = 30 graus)
+    p MOT_PWM_FREQ 20000  volta o PWM para 20 kHz, como no seu firmware antigo,
+                          se os MOSFETs esquentarem
+    p RC_THR_UP 0.6       velocidade de subida do acelerador por segundo
+    preset                volta tudo ao padrao
+
+CREDITOS
+--------
+Firmware do Flix (C) Oleg Kalachev, https://github.com/okalachev/flix
+Os cabecalhos originais foram mantidos em cada arquivo; as partes trocadas para
+o drORT estao marcadas com "drORT:".

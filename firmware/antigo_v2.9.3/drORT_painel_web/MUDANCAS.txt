@@ -1,0 +1,132 @@
+drORT V2.9.3 - roll corrigido e drone respondendo com throttle baixo
+====================================================================
+
+POR QUE O YAW (E O ROLL/PITCH) SO RESPONDIAM COM OS MOTORES RAPIDOS
+------------------------------------------------------------------
+1. A correcao de roll/pitch era limitada ao proprio throttle: com base 30 PWM,
+   no maximo 30 PWM de diferenca entre motores.
+2. O yaw so recebia o que SOBRAVA depois de roll/pitch, e ainda com teto de
+   15 PWM (bancada) / 26 PWM (voo). Com throttle baixo ou medio sobrava quase
+   nada, e o drone so girava se ja estivesse girando.
+3. O yaw era so PI sobre o erro de taxa: precisava o erro "acumular" antes de
+   aparecer torque suficiente.
+
+O QUE MUDOU
+-----------
+- STICK_SIGN_ROLL = 1.0f (o roll estava invertido no seu teste).
+- Mixer novo no modo pilotado, com AIRMODE a partir de 5% de throttle: se um
+  motor precisaria ir abaixo de zero, a base sobe para manter a diferenca
+  pedida. Perto do teto, a base desce. Roll/pitch tem prioridade; o yaw usa a
+  faixa que sobra da faixa inteira de PWM, e nao mais do throttle.
+- Correcao de roll+pitch com airmode: ate 45% da faixa de PWM (era o throttle).
+- Yaw: limite 35 PWM na bancada e 60 no voo (era 15/26) e FEEDFORWARD de
+  0,12 PWM por grau/s pedido: o stick gera torque na hora, o PI so corrige o
+  resto.
+- Abaixo de 5% de throttle tudo continua como antes (nada gira sozinho no chao).
+
+ATENCAO
+-------
+- Com airmode, uma correcao grande com throttle baixo pode subir um pouco a
+  potencia total (o drone "pula" um pouco). E o comportamento normal de
+  controladoras de drone.
+- Refaca os itens (d) do teste de yaw abaixo. Se o YAW_MIXER_SIGN estiver
+  errado, agora o yaw dispara mais rapido, porque tem mais forca.
+- Se o drone girar demais com o stick (passar da taxa pedida), diminua
+  YAW_FEEDFORWARD_PWM_PER_DPS (ex.: 0,08). Se ainda estiver lento, suba o
+  Kp de yaw no painel.
+
+drORT V2.9.2 - correcoes para pilotar com os analogicos
+=======================================================
+
+POR QUE O DRONE NAO OBEDECIA AOS ANALOGICOS
+-------------------------------------------
+Com o stick no centro, o firmware somava um termo forte de nivelamento
+(2,5 PWM por grau de erro, ate 16 PWM) direto nos motores. Assim que o stick
+de roll ou pitch saia da zona morta, esse termo era DESLIGADO de uma vez.
+O que segurava o drone nivelado sumia no instante em que voce mexia o
+analogico: ele caia para o lado mais pesado (ou para o lado em que estava
+inclinado) em vez de ir para onde o stick mandava. O ganho extra do stick e o
+limite de taxa tambem mudavam de uma vez nesse momento, gerando trancos.
+
+O QUE MUDOU (so no .ino e uma linha do Pagina.h)
+------------------------------------------------
+1. Nivelamento continuo: o termo de nivelamento agora puxa sempre para o
+   angulo pedido pelo stick (zero no centro). Nao ha mais descontinuidade.
+2. Ganho do stick proporcional ao quanto o stick foi empurrado (antes: liga/
+   desliga). Limite de taxa e limite de yaw iguais com e sem stick.
+3. Giroscopio em +/-1000 graus/s (era +/-250 e saturava em qualquer
+   oscilacao). O painel ja converte com a nova escala.
+4. IMU entregando dados a 1 kHz (antes 200 Hz sem sincronismo com o loop de
+   200 Hz, o que repetia/pulava amostras).
+5. I2C a 400 kHz (leitura da IMU ~4x mais rapida).
+6. Correcao pequena: a liberacao do integral de pitch usava a taxa pedida no
+   lugar do erro de angulo (o roll ja usava o erro de angulo).
+7. Sinais dos analogicos e do yaw no mixer ficaram em constantes no topo do
+   .ino (STICK_SIGN_ROLL, STICK_SIGN_PITCH, STICK_SIGN_YAW, YAW_MIXER_SIGN),
+   com os MESMOS valores do codigo original. Veja o teste abaixo.
+
+Nada muda nos ganhos salvos na flash, no nivel do chao, nos offsets do
+acelerometro, no painel ou nos botoes do PS4. Depois de gravar, recalibre o
+giroscopio (Triangulo) com o drone parado.
+
+TESTE DE SINAIS - SEM HELICES (2 minutos)
+-----------------------------------------
+Posicao dos motores (conferida na PCB do KiCad: cada motor Mn e ligado pelo
+MOSFET Qn). Olhando o drone DE CIMA, com a frente (Q3/Q4) apontando para longe
+de voce:
+
+        FRENTE
+   M3/Q3      M4/Q4
+   (esq.)     (dir.)
+   M2/Q2      M1/Q1
+   (esq.)     (dir.)
+        TRAS
+
+O painel web agora mostra os motores nessa mesma posicao (antes os lados
+esquerdo e direito estavam trocados no desenho do painel).
+
+PAINEL AO VIVO: o servidor do painel agora roda no nucleo 1, junto com o
+controle (que tem prioridade maior e nunca espera o painel). O nucleo 0 fica so
+com o Bluetooth do PS4 e o Wi-Fi. O painel espera ate 2,5 s por cada leitura
+(antes desistia com 0,75 s e parecia travado com o Wi-Fi lento) e avisa
+"Sem resposta do ESP32" quando a conexao cai. Fique perto do roteador.
+No teste, ligue no painel so a correcao do eixo testado (botoes Roll, Pitch e
+Yaw) e lembre de religar os tres antes de voar.
+
+Tire as helices. Arme no modo pilotado de bancada (X, depois R1), suba o
+throttle ate uns 25% e segure o drone pelo centro. Olhe no painel quais
+motores ficam verdes (acima da base) em cada teste:
+
+a) ROLL (estabilizacao): abaixe o lado DIREITO (M1 e M4). Devem acelerar
+   M1 e M4, para levantar o lado que desceu. Abaixe o lado ESQUERDO: devem
+   acelerar M2 e M3. Se acelerarem os do lado de CIMA, NAO voe e me avise:
+   a estabilizacao de roll esta invertida.
+b) PITCH (estabilizacao): abaixe o NARIZ. Devem acelerar M3 e M4 (frente).
+   Se acelerarem M1 e M2, NAO voe e me avise.
+c) Stick direito para a DIREITA (drone parado e nivelado): devem acelerar
+   os motores da ESQUERDA (M2 e M3), para o drone rolar para a direita.
+   Se acelerarem M1 e M4 -> troque STICK_SIGN_ROLL.
+d) Stick direito para FRENTE: devem acelerar os motores de TRAS (M1 e M2).
+   Se acelerarem M3 e M4 -> troque STICK_SIGN_PITCH.
+e) YAW: o yaw mexe numa diagonal, M1+M3 ou M2+M4.
+   1. Stick esquerdo para a direita, drone parado: anote a diagonal que
+      acelera.
+   2. Stick no centro, gire o drone com a mao para a direita: tem que
+      acelerar a OUTRA diagonal. Se for a mesma, NAO voe e me avise.
+   3. Veja o sentido de giro dos motores (fita no eixo ou marcacao da
+      helice). A diagonal do item 1 tem que ser a dos motores que giram no
+      sentido ANTI-HORARIO vistos de cima. Se for a dos horarios -> troque
+      YAW_MIXER_SIGN para -1.0f.
+
+PRIMEIROS VOOS
+--------------
+- Use o perfil de voo (L1 + X). O modo de bancada limita a base a 120/255 e
+  o drone pode nao ter forca para decolar nem para corrigir.
+- Ganhos (painel): KI de roll/pitch baixo no comeco. Se ficar "mole" ou
+  balancar devagar, suba o Kp de taxa aos poucos (ex.: 0,35 -> 0,45 -> 0,55).
+  Se tremer rapido, volte um passo. Depois experimente Kd de taxa = 0,002 e
+  va dobrando enquanto melhorar.
+- Desligue o painel web durante o voo se o PS4 cair: Wi-Fi e Bluetooth
+  dividem o mesmo radio no ESP32.
+- O programa ocupa 99% da flash. Se um dia nao couber, use
+  Tools > Partition Scheme > Huge APP (pode apagar os dados salvos).

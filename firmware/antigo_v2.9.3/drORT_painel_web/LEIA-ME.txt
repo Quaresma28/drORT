@@ -1,0 +1,142 @@
+drORT — Painel de bancada
+
+1. Mantenha o .ino e os arquivos .h na pasta drORT_painel_web.
+   Configure sua rede de 2,4 GHz em WifiConfig.h se estiver usando a cópia
+   distribuída. Preserve o arquivo preenchido no seu computador.
+2. No Arduino IDE, use a placa ESP32 Dev Module do pacote Bluepad32 e
+   Upload Speed 115200. No Monitor Serial a 115200, abra o endereço da
+   linha [WEB] Painel em um navegador na mesma rede.
+   Se você abriu o monitor depois da conexão, envie I para repetir o IP.
+   Se o ESP32 estiver sem IP, o comando I informa o estado do Wi-Fi.
+3. Abra o painel para liberar os comandos automaticamente na rede local.
+   Os comandos ficam com um navegador por vez. A telemetria permanece
+   disponível nos demais navegadores.
+4. Com o drone desarmado e imóvel no chão nivelado, use Salvar nível do
+   chão no painel ou L1 + Triângulo no PS4. Todos os modos usam
+   esse zero, inclusive na gimbal. Ao ligar, mantenha o drone imóvel por
+   alguns segundos para medir o bias do giroscópio. Se precisar repetir,
+   use Triângulo ou Recalibrar giroscópio. O zero salvo permanece intacto.
+   Durante a calibração, o PS4 sinaliza em roxo para salvar o nível e em
+   ciano para recalibrar o giroscópio. Azul indica sucesso e vermelho, falha.
+   O yaw do Mahony de seis eixos pode acumular deriva.
+   Em Referência de nível, Capturar posição 1 de 2 inicia a calibração do
+   acelerômetro e do nível. Gire o drone 180° na mesma superfície, mantenha-o
+   de pé e imóvel e capture a posição 2. Só a segunda etapa salva na flash.
+   O ajuste do giroscópio continua disponível pelo Triângulo.
+5. Com os motores desarmados, ajuste os ganhos de roll e pitch. O painel
+   aceita vírgula ou ponto decimal. A linha Roll + Pitch copia cada ganho
+   editado para os dois eixos. Clique em Aplicar ganhos.
+   Os oito ganhos são salvos juntos na partição de arquivos da flash e
+   carregados ao ligar. O nível do chão usa a mesma partição de arquivos.
+   Calibrações antigas na NVS continuam sendo carregadas.
+   A seleção do filtro volta ao padrão ao reiniciar.
+
+Ensaio de bancada
+
+- Selecione Voo gimbal no painel. X arma com PWM zero. Posicione a
+  gimbal, afaste as mãos e inicie pelo
+  Quadrado ou pelo botão Iniciar retorno a 0° no painel. O Mahony calcula
+  o retorno em roll e pitch a partir da inclinação inicial, sem janela
+  angular de partida. O retorno usa fator 1,75 na taxa pedida e teto
+  conjunto de 120°/s. Longe do nível, o integral fica limitado a 2,5 PWM
+  por eixo. Perto do nível, ganha margem de até 12 PWM por eixo e acumula
+  mais rápido quando o movimento já desacelerou. A recuperação continua
+  até Círculo, Desativar ou falha de sensor/comunicação.
+- Na bancada, o teto por motor é 200/255. Na recuperação, o mixer ajusta o PWM de cada
+  motor e eleva a base a partir de 60 quando precisar de mais diferença
+  entre os motores.
+- Pulso de referência, no painel, conserva o ensaio de base 60/255 por
+  até 1,4 s, com início dentro de ±3° e corte a 7° em cada eixo.
+- Roll + Pitch · taxa + ou − executa um ensaio conjunto na gimbal. Arme
+  com X e inicie pelo painel com a gimbal parada, em qualquer ângulo.
+  Primeiro, o firmware usa o Retorno a 0°. Após ficar dentro de 1,5° do nível
+  com taxa conjunta de até 5°/s por 200 ms, aplica 350 ms de ±12°/s
+  nos dois eixos com base 80/255 e pede taxa zero por 1 s. Depois volta ao
+  nível e desarma ao ficar dentro de 1° com o mesmo critério de taxa.
+  Cada nivelamento tem limite de 18 s. Durante o pulso
+  e a frenagem, a rotação de até 12° é medida a partir do início do pulso.
+  Círculo e as proteções da IMU e do rádio podem cortar o ensaio inteiro.
+  Baixe o CSV antes de iniciar o ensaio com o outro sinal. O filtro
+  do termo D usa a derivada da taxa medida e atua com Kd maior que zero.
+- O modo pilotado de bancada inicia por R1 ou pelo painel, com X armado,
+  throttle zero e nível do chão ativo. Os sticks centrais pedem zero em
+  roll e pitch, e soltar o yaw comanda taxa de giro zero pelo giroscópio.
+  O throttle incremental do PS4 usa a base de até 120/255 neste ensaio.
+- Os botões Roll, Pitch e Yaw ligam ou desligam cada correção em Voo gimbal
+  e Voo livre. Durante o pilotado, a transição demora cerca de 0,25 s.
+  Cada eixo desligado deixa de corrigir e de responder ao próprio stick.
+  A IMU continua ativa. Retorno e ensaio de taxa exigem roll e pitch ligados.
+  Ao reiniciar, os três eixos voltam ligados.
+- Perfil de voo experimental: selecione Voo livre no painel ou use
+  L1 + X no PS4. Com a IMU calibrada e o throttle centralizado e zerado,
+  X arma o modo selecionado. O voo pode usar o nível salvo ou a referência
+  temporária capturada pela calibração do giroscópio. Solte X e
+  toque R1 no PS4 para iniciar com throttle zero. O painel mostra Voo armado
+  ou Voo ativo e o CSV informa #perfil,voo. O início pelo painel fica bloqueado.
+  A base pedida e o teto por motor chegam a 255/255. Perto do teto, o mixer
+  reduz a base aplicada quando precisa de margem para corrigir a atitude.
+  Com o analógico no máximo, a base sobe 30 PWM/s ou desce 60 PWM/s. No centro, mantém o PWM
+  pedida e aplica uma correção pela aceleração vertical. O piloto ainda
+  controla a altura. Círculo e perda do PS4
+  zeram os motores. Troque de modo com os motores desarmados.
+  O modo selecionado volta à gimbal ao reiniciar.
+- A assistência de voo usa a aceleração projetada na vertical e desconta
+  a gravidade. Com o stick no centro, aceleração negativa pede mais PWM
+  e positiva pede menos. A correção fica entre ±10 pontos, limitada a 15%
+  da base manual, e é suspensa se a IMU rejeitar o acelerômetro. O CSV registra
+  a correção solicitada em assist_vertical_dpwm (décimos de PWM). A função
+  amortece acelerações e não mantém altura constante.
+- O painel mostra leituras brutas da IMU, PWM, taxa e tempo do loop,
+  núcleos em uso e o motivo da última interrupção do ensaio. Cada pulso
+  que terminar após ligar o ESP32 mostra os picos de roll e pitch,
+  os ângulos no corte e os ciclos perdidos durante o pulso.
+- No desenho, M4/M3 ficam na frente e M1/M2 atrás. Os valores ao vivo
+  mostram os comandos PWM. A tabela guarda os quatro comandos no início,
+  na maior correção conjunta e na última amostra com potência.
+- Perda do PS4 ou do navegador que iniciou o ensaio, falha de sensor
+  e atraso grave no loop podem encerrar o teste.
+- No retorno e no modo pilotado, o Mahony propaga a atitude pelo giroscópio
+  durante rejeições do acelerômetro. Picos brutos que passam pela mediana
+  sem afetar o sinal filtrado não cortam os motores. No pilotado de bancada,
+  a rejeição do acelerômetro fica registrada no CSV e a base PWM continua
+  seguindo o comando de throttle. A coluna imu_reduzindo_pwm é mantida
+  para comparação com os CSVs anteriores e fica zerada nesta versão.
+  No pilotado de voo, a rejeição do acelerômetro não desarma os motores.
+  A compensação vertical é suspensa enquanto a leitura estiver rejeitada.
+  No retorno, o tempo acumula até 0,50 s e diminui com leituras coerentes.
+- Loop de controle mostra o tempo ligado e a causa da última inicialização.
+  O retorno registra o tempo até ficar dentro de 1° do alvo com taxa de
+  roll e pitch combinada de até 5°/s por pelo menos 200 ms.
+- Ensaio de ganhos grava na RAM até 166 amostras. O intervalo
+  é de 50 ms nos primeiros 6,5 s, 100 ms até 8,5 s e 450 ms no restante.
+  Inclui os ganhos usados, as taxas alvo e medidas, os termos do PID,
+  os quatro comandos PWM e o motivo de parada. As colunas stick_* são os
+  comandos do PS4 após a zona morta. Alvo de roll e pitch no modo pilotado
+  é registrado em centésimos de grau. O tempo
+  de estabilização é medido pelo loop de controle a 200 Hz.
+  Use Baixar CSV do ensaio após parar. Um novo ensaio substitui o registro.
+  Os dados do ensaio atual podem ser consultados na rede local por
+  GET /api/ensaio?offset=0, com paginação indicada por X-Drort-Next.
+- Use o painel apenas na rede local de bancada. O tráfego usa HTTP.
+
+Bateria do controle: a seção Motores mostra o nível estimado recebido por
+Bluetooth e destaca o aviso a partir de 20% ou menos. Se o controle não
+enviar o nível, o painel indica que a leitura está indisponível.
+
+R2 zera o PWM e encerra a sessão ativa mantendo o drone armado. Para retomar, solte R2, centralize o analógico esquerdo e empurre-o para cima. Círculo desarma.
+
+Pilotagem pelo painel:
+- Abra o painel pelo IP. Os comandos são liberados automaticamente.
+- Com a referência de nível pronta, selecione o perfil e clique em
+  Iniciar pilotagem pelo painel. Os comandos começam com potência zero.
+- Os botões de direção atuam enquanto pressionados. Soltar os botões de
+  potência mantém a base atual. Desativar zera o PWM e desarma.
+- A sessão desarma se perder os comandos do navegador ou a telemetria
+  autorizada por mais de 650 ms. A aba precisa permanecer em foco.
+- Aplicar ganhos durante a operação altera a RAM. Desarme e pressione
+  Salvar na flash para conservar os valores ao reiniciar.
+
+O loop usa vTaskDelayUntil com período programado de 5 ms. O painel mede o intervalo real.
+O ajuste fino automático do zero de yaw acontece com o drone desarmado e imóvel.
+
+A linha Yaw permite ajustar Kp, Ki e Kd de taxa. O CSV indica os ganhos de yaw no início do ensaio.
