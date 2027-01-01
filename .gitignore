@@ -1,0 +1,18 @@
+# Senhas do Wi-Fi: nunca vao para o GitHub
+WifiConfig.h
+
+# Copias da memoria do drone (podem conter senhas)
+backup_drone/
+*.bin
+
+# Arquivos de compilacao do firmware
+*.elf
+*.map
+firmware/**/build/
+build_*/
+
+# Sobras do sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
