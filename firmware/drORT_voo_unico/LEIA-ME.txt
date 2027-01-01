@@ -78,9 +78,11 @@ MOTORES (vista de cima, frente = lado do Q3/Q4)
    Q2 (GPIO17)   Q1 (GPIO26)
    tras esq.     tras dir.
 
-Sentido de giro que o Flix espera (CTL_YAW_DIR = 1):
-   Q3 frente esq. = horario         Q4 frente dir. = anti-horario
-   Q2 tras esq.   = anti-horario    Q1 tras dir.   = horario
+Sentido de giro dos motores do drORT, visto de cima (CTL_YAW_DIR = -1, o padrao):
+   Q3 frente esq. = anti-horario    Q4 frente dir. = horario
+   Q2 tras esq.   = horario         Q1 tras dir.   = anti-horario
+Conferido no drone em 31/12/2026. O Flix original espera o contrario (CTL_YAW_DIR = 1).
+Ate 31/12/2026 o padrao deste codigo era 1, que esta errado para estes motores.
 (Nos 8520 do Flix: fio azul/vermelho = horario, preto/branco = anti-horario.)
 
 CONTROLE PS4
@@ -130,16 +132,17 @@ d) Com o drone nivelado na mao, os analogicos:
      direito para frente    -> aceleram Q2 e Q1 (para inclinar para frente)
 
 e) Yaw: gire o drone com a mao no sentido anti-horario, visto de cima.
-   Com CTL_YAW_DIR = 1, aceleram Q4 e Q2. Esses dois precisam ser os motores que
-   GIRAM no sentido anti-horario. Se forem Q3 e Q1 que giram anti-horario,
-   troque o sentido: no arquivo control.ino, linha "int yawDirection = 1;",
-   mude para -1 e grave de novo. (Ou, com o cabo, no Monitor Serial:
-   p CTL_YAW_DIR -1)
+   Com CTL_YAW_DIR = -1 (o padrao), aceleram Q3 e Q1. Esses dois precisam ser os
+   motores que GIRAM no sentido anti-horario, e no drORT sao. Se acelerarem Q4 e
+   Q2, o valor salvo no drone esta em 1: NAO VOE e corrija no painel ou, com o
+   cabo, no Monitor Serial: p CTL_YAW_DIR -1
+   So use 1 se trocar os motores por outros que girem ao contrario.
 
 f) Desarme com Circulo: os motores param na hora.
 
 TESTE 2: PRIMEIRO VOO
 ---------------------
+So faca depois dos passos 4 a 7 do arquivo PLANO_DE_TESTES.md (pasta firmware).
 Lugar aberto, drone no chao plano, com as helices.
 1. Arme com X. Suba o acelerador devagar. Ele deve descolar reto, entre 40% e 70%
    do acelerador (de 0 ao topo leva cerca de 1,7 s com o analogico todo para cima).

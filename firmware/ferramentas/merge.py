@@ -6,7 +6,7 @@ sysinc = []
 parts = []
 def clean(name):
     lines = []
-    for l in open(os.path.join(src, name)).read().split('\n'):
+    for l in open(os.path.join(src, name), encoding='utf-8').read().split('\n'):
         m = re.match(r'\s*#include\s+(<[^>]+>|"[^"]+")', l)
         if m and m.group(1) == '"WifiConfig.h"':
             lines.append(l)  # arquivo do usuario: fica na pasta, ao lado do .ino
@@ -28,5 +28,5 @@ head = """// drORT-Voo - arquivo unico
 // em que a Arduino IDE os junta. Partes trocadas para o drORT: "drORT:".
 """
 body = head + '\n' + '\n'.join('#include ' + i for i in sysinc) + '\n\n' + '\n\n'.join(parts) + '\n'
-open(out, 'w').write(body)
+open(out, 'w', encoding='utf-8', newline='\n').write(body)
 print(len(body.split('\n')), 'linhas;', sysinc)

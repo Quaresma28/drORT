@@ -42,7 +42,7 @@ Parameter parameters[] = {
 	{"CTL_ATT_P_P", &pitchPID.p},
 	{"CTL_ATT_Y_P", &yawPID.p},
 	{"CTL_ATT_MAX", &tiltMax},
-	{"CTL_YAW_DIR", &yawDirection}, // drORT: 1 ou -1 conforme o giro dos motores
+	{"CTL_YAW_DIR", &yawDirection}, // drORT: -1 (padrao) ou 1, conforme o giro dos motores
 	{"CTL_TRIM_R", &trimRoll}, // drORT: trim em graus
 	{"CTL_TRIM_P", &trimPitch},
 	// imu

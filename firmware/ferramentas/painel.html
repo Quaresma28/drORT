@@ -128,8 +128,8 @@ input[type=range]{width:160px;accent-color:var(--accent)}
     <button onclick="cmd('mrl '+testThrust.value)" data-disarmed>Q2 trás esq.</button>
     <button onclick="cmd('mrr '+testThrust.value)" data-disarmed>Q1 trás dir.</button>
   </div>
-  <div class="note">Sentido que o Flix espera: Q3 e Q1 horário, Q4 e Q2 anti-horário (CTL_YAW_DIR = 1). Se os seus forem ao contrário, use −1. Agora: <b id="yawDir">-</b></div>
-  <div class="row"><button onclick="cmd('p CTL_YAW_DIR 1')" data-disarmed>Sentido do Flix (1)</button><button onclick="cmd('p CTL_YAW_DIR -1')" data-disarmed>Invertido (−1)</button></div>
+  <div class="note">No drORT, visto de cima: Q3 e Q1 anti-horário, Q4 e Q2 horário. O valor certo é −1 (padrão). Use 1 só se trocar por motores que girem ao contrário. Agora: <b id="yawDir">-</b></div>
+  <div class="row"><button onclick="cmd('p CTL_YAW_DIR -1')" data-disarmed>Sentido do drORT (−1)</button><button onclick="cmd('p CTL_YAW_DIR 1')" data-disarmed>Sentido do Flix (1)</button></div>
 </section>
 
 <section class="wide">
@@ -172,7 +172,7 @@ const DESC={
  CTL_RATE_Y_P:'Yaw: ganho P de velocidade',CTL_RATE_Y_I:'Yaw: ganho I de velocidade',CTL_RATE_Y_D:'Yaw: ganho D de velocidade',CTL_RATE_Y_WU:'Yaw: limite do I',CTL_RATE_Y_D_A:'Yaw: filtro do D',
  CTL_RATE_R_MAX:'Velocidade máx. de roll (rad/s)',CTL_RATE_P_MAX:'Velocidade máx. de pitch (rad/s)',CTL_RATE_Y_MAX:'Velocidade máx. de yaw (rad/s)',
  CTL_ATT_R_P:'Roll: ganho do ângulo',CTL_ATT_P_P:'Pitch: ganho do ângulo',CTL_ATT_Y_P:'Yaw: ganho de manter o rumo',CTL_ATT_MAX:'Inclinação máx. (rad; 0.52 = 30°)',
- CTL_YAW_DIR:'Sentido de giro dos motores (1 ou −1)',CTL_TRIM_R:'Trim de roll (°)',CTL_TRIM_P:'Trim de pitch (°)',
+ CTL_YAW_DIR:'Sentido de giro dos motores (drORT: −1)',CTL_TRIM_R:'Trim de roll (°)',CTL_TRIM_P:'Trim de pitch (°)',
  IMU_ROT_ROLL:'Rotação do sensor: roll (rad)',IMU_ROT_PITCH:'Rotação do sensor: pitch (rad)',IMU_ROT_YAW:'Rotação do sensor: yaw (rad)',
  IMU_ACC_BIAS_X:'Offset do acelerômetro X',IMU_ACC_BIAS_Y:'Offset do acelerômetro Y',IMU_ACC_BIAS_Z:'Offset do acelerômetro Z',IMU_ACC_SCALE_X:'Escala do acelerômetro X',IMU_ACC_SCALE_Y:'Escala do acelerômetro Y',IMU_ACC_SCALE_Z:'Escala do acelerômetro Z',
  IMU_GYRO_BIAS_A:'Velocidade do aprendizado do erro do giro',EST_ACC_WEIGHT:'Peso do acelerômetro no chão',EST_LVL_WEIGHT:'Puxa para o nível em voo',EST_RATES_LPF_A:'Filtro do giroscópio',

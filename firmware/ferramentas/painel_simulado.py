@@ -17,9 +17,9 @@ class H(http.server.BaseHTTPRequestHandler):
         t = time.time() - t0
         if self.path == "/": return self.send(HTML, "text/html")
         if self.path.startswith("/api/state"):
-            return self.send(json.dumps({"t": t, "arm": 1, "mode": "STAB", "r": 8 * math.sin(t), "p": 4 * math.cos(t), "y": 12, "rt": 0, "pt": 0, "rate": [3, -2, 1], "m": [0.52, 0.41, 0.44, 0.55], "thr": 0.48, "cr": 0, "cp": 0, "cy": 0, "ct": 0.48, "ps4": 1, "bat": 200, "imu": 0, "model": "MPU-6500", "hz": 998, "gyro": 1, "land": 0, "tr": -1.5, "tp": 0.5, "yd": 1, "ab": [0.12, -0.3, 0.05], "as": [1, 1, 1], "gb": [0.8, -1.2, 0.3], "rssi": -58, "heap": 61, "log": 600, "logcap": 1000, "flight": 3, "ip": "192.168.0.50"}), "application/json")
+            return self.send(json.dumps({"t": t, "arm": 1, "mode": "STAB", "r": 8 * math.sin(t), "p": 4 * math.cos(t), "y": 12, "rt": 0, "pt": 0, "rate": [3, -2, 1], "m": [0.52, 0.41, 0.44, 0.55], "thr": 0.48, "cr": 0, "cp": 0, "cy": 0, "ct": 0.48, "ps4": 1, "bat": 200, "imu": 0, "model": "MPU-6500", "hz": 998, "gyro": 1, "land": 0, "tr": -1.5, "tp": 0.5, "yd": -1, "ab": [0.12, -0.3, 0.05], "as": [1, 1, 1], "gb": [0.8, -1.2, 0.3], "rssi": -58, "heap": 61, "log": 600, "logcap": 1000, "flight": 3, "ip": "192.168.0.50"}), "application/json")
         if self.path.startswith("/api/params"):
-            return self.send(json.dumps([["CTL_RATE_R_P", 0.05, 0.05], ["CTL_RATE_R_I", 0.2, 0.2], ["CTL_RATE_R_D", 0.001, 0.001], ["CTL_TRIM_R", -1.5, 0], ["CTL_YAW_DIR", 1, 1], ["MOT_PWM_FREQ", 78000, 78000]]), "application/json")
+            return self.send(json.dumps([["CTL_RATE_R_P", 0.05, 0.05], ["CTL_RATE_R_I", 0.2, 0.2], ["CTL_RATE_R_D", 0.001, 0.001], ["CTL_TRIM_R", -1.5, 0], ["CTL_YAW_DIR", -1, -1], ["MOT_PWM_FREQ", 78000, 78000]]), "application/json")
         if self.path.startswith("/api/console"):
             return self.send("> lvl\nCalibrating level\nLevel calibration done\n" if "from=0" in self.path else "", "text/plain", {"X-Next": "60"})
         if self.path.startswith("/voo.csv"): return self.send(CSV, "text/csv")

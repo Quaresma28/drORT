@@ -28,7 +28,7 @@ PID yawPID(3);
 Vector maxRate(radians(360), radians(360), radians(360));
 float tiltMax = radians(30);
 int flightModes[] = {STAB, STAB, STAB}; // map for rc mode switch
-int yawDirection = 1; // drORT: 1 = sentido de giro dos motores do Flix, -1 = invertido
+int yawDirection = -1; // drORT: -1 = giro dos motores do drORT (Q1 e Q3 anti-horario), 1 = giro do Flix
 float trimRoll = 0, trimPitch = 0; // drORT: trim em graus (D-pad do PS4 ou painel), positivo = direita / frente
 
 extern const int MOT_RL, MOT_RR, MOT_FR, MOT_FL;
@@ -119,7 +119,7 @@ void controlTorque() {
 	}
 
 	// drORT: yawDirection = 1 para o sentido de giro do Flix (frente esq. e tras dir.
-	// horarios vistos de cima); -1 se os seus motores girarem ao contrario.
+	// horarios vistos de cima); -1 se girarem ao contrario, como no drORT (padrao).
 	const float torqueYaw = yawDirection * torqueTarget.z;
 	motors[MOT_FL] = thrustTarget + torqueTarget.x - torqueTarget.y + torqueYaw;
 	motors[MOT_FR] = thrustTarget - torqueTarget.x - torqueTarget.y - torqueYaw;
