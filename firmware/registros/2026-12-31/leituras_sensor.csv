@@ -1,0 +1,6 @@
+hora,zero_giro_x_rad_s,zero_giro_y_rad_s,zero_giro_z_rad_s,zero_giro_y_graus_s,nivel_acc_x,nivel_acc_y,nivel_acc_z,temp_sensor_c,temp_chip_c,roll_graus,pitch_graus,erros_i2c,observacao
+17:30,-0.051621,0.297314,-0.003298,17.03,0,0,0,36.3,,,,0,logo apos gravar; antes de calibrar o nivel
+18:05:11,-0.044929,0.272204,-0.013105,15.60,0.256238,0.319471,0.781129,37.8,54.4,0.248746,-0.299461,0,nivel calibrado; roll e pitch lidos as 18:05:16
+18:05:45,-0.046755,0.276945,-0.011843,15.87,0.256238,0.319471,0.781129,37.9,,0.243279,-0.346122,0,roll e pitch lidos as 18:05:43
+18:28:21,-0.052138,0.303591,-0.005443,17.39,,,,,,0.471363,0.126791,0,cerca de 90 s depois do reinicio das 18:26; drone em outra posicao da mesa
+18:29:50,-0.048978,0.290021,-0.007637,16.62,,,,35.0,53.3,0.175693,-0.39224,0,depois do reinicio das 18:26

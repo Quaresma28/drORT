@@ -1,0 +1,5 @@
+ordem,motor,posicao,forca_pct,tom_da_helice_hz,rotacao_vs_media_pct,volume_relativo_db,tempo_ate_90pct_s
+1,Q3,frente esquerda,20,224.9,-1.6,38,0.60
+2,Q4,frente direita,20,229.5,+0.4,41,0.50
+3,Q1,tras direita,20,219.6,-4.0,56,0.60
+4,Q2,tras esquerda,20,240.6,+5.2,52,0.55
